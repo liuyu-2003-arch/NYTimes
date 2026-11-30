@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一名中國商人的巴拿馬沉浮錄 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">一名中國商人的巴拿馬沉浮錄</h1>
+    <h2 class="en-headline">He Was China’s Man in Panama. Then He Became a Wanted Man.</h2>
+    <div class="meta-line">艾莎, MURPHY ZHAO, DAVID C. ADAMS <span style="margin: 0 8px;">•</span> 2026-11-30</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="" height="700" src="https://static01.nyt.com/images/2026/11/04/multimedia/Biz-Panama-China-Arrest-qhfl/Biz-Panama-China-Arrest-qhfl-master1050.jpg" width="1050"/><figcaption><span></span> <cite></cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">For years, Zhang Liang warned that powerful people in his former homeland, China, would try to drag him back. Then one Saturday morning in July, it happened.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">多年來，張亮一直警告說，他昔日祖國中國的權勢人物會設法將他強行帶回國。7月的一個週六上午，這件事真的發生了。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In Panama City, two police officers on motorbikes pulled alongside his black Mercedes-Benz and motioned him to stop. A check of his identification turned up an Interpol red notice from the Chinese authorities, who wanted him extradited on charges of embezzling around $300 million.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在巴拿馬城，兩名騎摩托車的警察駛到他黑色奔馳車旁，示意他停下。查驗他的身份信息時，他們發現了中國當局發出的國際刑警組織紅色通緝令。中方要求以侵吞約3億美元的罪名將他引渡。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Zhang, a 44-year-old dealmaker, barely had time to remove his gray suit jacket and wrap it around his head before officers handcuffed him and paraded him before cameras at Interpol’s National Central Bureau in Panama.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">44歲的交易撮合人張亮還沒來得及脫下灰色西裝外套裹住頭，就被戴上手銬，警察把他押到國際刑警組織巴拿馬國家中心局，在鏡頭前示眾。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">He has been behind bars ever since.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">此後他一直被關押。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/world_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">It was a remarkable fall for Mr. Zhang, one that traces the arc of China’s dealings with the West. He went to Panama ready to make deals and help China extend its influence. He oversaw a port project that promised to turn a former U.S. military base near the Panama Canal’s Atlantic entrance into Latin America’s largest container terminal, establishing a base for Chinese interests near one of the world’s busiest trade routes.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">張亮從風光無限到身陷囹圄的經歷令人關注，從中也可以窺見中國與西方關係的變遷。他當初來到巴拿馬，準備促成商業交易，幫助中國擴大影響力。他負責的一個港口項目有望將巴拿馬運河大西洋入口附近的一處原美軍基地改建成拉丁美洲最大的集裝箱碼頭，在全球最繁忙的貿易通道之一附近為中國的商業利益設立據點。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Today, China’s ruling Communist Party holds much tighter reins on entrepreneurs like Mr. Zhang. At the same time, Panama has been caught in a showdown between the United States and China: President Trump claims that China exercises too much control over the Panama Canal.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">如今，中國執政的共產黨對張亮這樣的企業家控制得更緊了。與此同時，巴拿馬也陷入美中之間的一場對抗：川普總統聲稱，中國對巴拿馬運河擁有過大的控制權。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Zhang believes he is a pawn in a larger political game — a way for Beijing to regain direct control over key infrastructure he helped build in Panama.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">張亮認為，他是一場更大政治博弈中的棋子——北京試圖藉此重新直接掌控巴拿馬那些由他曾經推動建設的關鍵基礎設施。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="圖為張亮在瑪格麗塔島的港口項目。巴拿馬當局吊銷他的許可證後，該項目陷入停滯。" data-src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-02/Biz-Panama-Canal-02-wpvt-master1050.jpg" src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-02/Biz-Panama-Canal-02-wpvt-master1050.jpg"/></div><figcaption><span>圖為張亮在瑪格麗塔島的港口項目。巴拿馬當局吊銷他的許可證後，該項目陷入停滯。</span> <cite></cite></figcaption></figure><figure class="article-inline-photo large"><div class="img-box"><img alt="瑪格麗塔島毗鄰巴拿馬運河，美國超過四分之三的集裝箱運輸經由這條運河。
+" data-src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-03/Biz-Panama-China-Arrest-03-master1050.jpg" src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-03/Biz-Panama-China-Arrest-03-master1050.jpg"/></div><figcaption><span>瑪格麗塔島毗鄰巴拿馬運河，美國超過四分之三的集裝箱運輸經由這條運河。 </span><cite></cite></figcaption></figure><figure class="article-inline-photo large"><div class="img-box"><img alt="中國是巴拿馬運河的主要使用國之一，每年有數千艘中國集裝箱船通過這條運河。" data-src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-04/Biz-Panama-Canal-04-wpvt-master1050.jpg" src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-04/Biz-Panama-Canal-04-wpvt-master1050.jpg"/></div><figcaption><span>中國是巴拿馬運河的主要使用國之一，每年有數千艘中國集裝箱船通過這條運河。</span> <cite></cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“China is seeing its influence in the Panama Canal slipping away and is now putting pressure on Panama,” Mr. Zhang said from prison in a letter responding to written questions from The New York Times.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「中國眼看著自己在巴拿馬運河的影響力逐漸流失，現在正在向巴拿馬施壓，」張亮在獄中以書信形式回答《紐約時報》提出的書面問題時說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">To his aggrieved former business partners, though, Mr. Zhang is a corporate fugitive who used offshore jurisdictions and other people’s money to enrich himself. He wooed Panama’s elite with promises of deals and funding that never materialized. He continued to earn a salary of $6,300 a month, his lawyers said at a bail hearing, a substantial sum in Panama.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">然而，在那些心懷不滿的昔日商業夥伴眼中，張亮卻是一名潛逃海外的商界人士，利用離岸司法管轄區和他人的資金為自己牟利。他以商業交易和資金承諾拉攏巴拿馬的精英階層，但這些承諾從未兌現。他的律師在一次保釋聽證會上說，他仍領取每月6300美元的薪水，這在巴拿馬是一筆相當可觀的收入。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">His tailored suits, A. Lange &amp; Söhne wristwatch and black Mercedes all pointed to a lavish lifestyle. Mr. Zhang has faced lawsuits, criminal complaints and judicial proceedings in multiple jurisdictions. He is also pursuing an international arbitration claim against Panama.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">他身上的定製西裝、佩戴的朗格腕錶以及駕駛的黑色奔馳轎車，都顯示出其生活的奢華。張亮在多個司法管轄區面臨訴訟、刑事控告和司法程序。他還對巴拿馬提起了國際仲裁索賠。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/world_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The competing accounts of victim and culprit are difficult to reconcile. The ownership of the port is disputed, and the financial dealings behind it are opaque. After reviewing the case, Panama’s Foreign Affairs Ministry agreed last month to proceed with Mr. Zhang’s extradition to China, according to a document seen by The Times.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">關於他究竟是受害者還是加害者的說法相互矛盾，難以調和。港口的所有權存在爭議，背後的金融交易也不透明。《紐約時報》看到的一份文件顯示，巴拿馬外交部在審查此案後，於上月同意推進將張亮引渡至中國的程序。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The Foreign Affairs Ministries of China and Panama did not respond to emailed questions.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國和巴拿馬外交部均未回應通過電子郵件發送的提問。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">For a decade, Mr. Zhang had used China’s growing interest in Panama to expand his influence. Now, as Beijing and Washington battle over the canal, his business empire has unraveled, and the political connections that once helped him prosper offer little protection.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">十年來，張亮利用中國對巴拿馬日益濃厚的興趣擴大自己的影響力。如今，隨著北京和華盛頓圍繞運河展開爭奪，他的商業帝國已經土崩瓦解，而曾經助他發跡的政治關係也幾乎無法再為他提供保護。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">This account, with previously unreported details, is based on official documents, legal filings and interviews with lawyers and associates, including a former colleague who has accused local authorities in China of harassment, coercion and the falsifying of records in Mr. Zhang’s case.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">本文披露了一些此前未見報導的細節，依據包括官方文件、法庭文件以及對律師和相關人士的採訪。其中一名昔日同事指控中國地方當局在張亮一案中實施騷擾、脅迫並偽造記錄。</div></div></div><figure class="article-inline-photo"><div class="img-box"><img alt="張亮以來自中國的資金和為當地創造就業崗位的承諾拉攏巴拿馬精英階層。
+" data-src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-01/Biz-Panama-Canal-01-wpvt-jumbo.jpg" src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-01/Biz-Panama-Canal-01-wpvt-jumbo.jpg"/></div><figcaption><span>張亮以來自中國的資金和為當地創造就業崗位的承諾拉攏巴拿馬精英階層。 </span><cite></cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China Moves In</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><b>中國布局巴拿馬</b></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Zhang arrived in Panama in 2016 to oversee investments for a wealthy Chinese financier. A lawyer licensed in New York and China, he had been named a “leading talent” by China’s Justice Ministry.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">2016年，張亮來到巴拿馬，為一名富有的中國金融投資人士管理投資項目。他擁有紐約州和中國的律師執業資格，曾被中國司法部評為「領軍人才」。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/world_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">From an 18th-floor office overlooking Panama Bay, Mr. Zhang secured Panama’s approval to build, own and operate a major container terminal in a free-trade zone on Margarita Island.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在俯瞰巴拿馬灣的18層辦公室裡，張亮獲得了巴拿馬政府的批准，在瑪格麗塔島一個自由貿易區建設、擁有並運營一個大型集裝箱碼頭。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Chinese state-controlled media celebrated the deal as a diplomatic coup, advancing investment interests in Panama. Mr. Zhang also secured a deal to build a gas-fired power plant. He promised officials that the project would create 1,000 jobs and lower energy costs.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國官方媒體將這筆交易譽為外交上的重大勝利，認為它推動了中國在巴拿馬的投資利益。張亮還拿下了一個燃氣發電廠建設項目。他向當地官員承諾，該項目將創造1000個就業崗位，並降低能源成本。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">As deals were made, Mr. Zhang became a go-between for officials in Beijing and Panama City.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">隨著一項項交易的達成，張亮逐漸成為北京與巴拿馬城官員之間的中間人。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">His success coincided with Beijing’s courtship of Juan Carlos Varela, who was Panama’s president. In 2017, Panama severed diplomatic ties with Taiwan and aligned with China. It also became the first Latin American country to join the Belt and Road Initiative, China’s signature global infrastructure program.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">張亮取得這些商業成就之際，北京也正在積極拉攏時任巴拿馬總統胡安·卡洛斯·巴雷拉。2017年，巴拿馬與台灣斷交，轉而與中國建交。巴拿馬還成為首個加入「一帶一路」倡議的拉丁美洲國家。「一帶一路」是中國標誌性的全球基礎設施建設計劃。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Washington watched the growing relationship with alarm. Mr. Zhang’s proposed terminal would sit beside the Panama Canal, a strategic artery for the United States.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">華盛頓對雙方日益密切的關係深感不安。張亮計劃建設的碼頭緊鄰巴拿馬運河，而這條運河是美國的一條戰略交通命脈。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="在中國積極拉攏巴拿馬期間，一家中國國有企業贏得了一份價值14億美元的合同，將在巴拿馬運河上修建第四座大橋。" data-src="https://static01.nyt.com/images/2026/11/04/multimedia/Biz-Panama-China-Arrest-02-kbfv/Biz-Panama-China-Arrest-02-kbfv-master1050.jpg" src="https://static01.nyt.com/images/2026/11/04/multimedia/Biz-Panama-China-Arrest-02-kbfv/Biz-Panama-China-Arrest-02-kbfv-master1050.jpg"/></div><figcaption><span>在中國積極拉攏巴拿馬期間，一家中國國有企業贏得了一份價值14億美元的合同，將在巴拿馬運河上修建第四座大橋。</span> <cite></cite></figcaption></figure><figure class="article-inline-photo large"><div class="img-box"><img alt="巴拿馬成為首個加入「一帶一路」倡議的拉丁美洲國家。「一帶一路」是中國標誌性的全球基礎設施建設計劃。" data-src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-06/Biz-Panama-Canal-06-wpvt-master1050.jpg" src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-06/Biz-Panama-Canal-06-wpvt-master1050.jpg"/></div><figcaption><span>巴拿馬成為首個加入「一帶一路」倡議的拉丁美洲國家。「一帶一路」是中國標誌性的全球基礎設施建設計劃。</span> <cite></cite></figcaption></figure><figure class="article-inline-photo large"><div class="img-box"><img alt="巴拿馬與台灣斷交一年後，習近平成為首位訪問巴拿馬的中國領導人。" data-src="https://static01.nyt.com/images/2026/11/04/multimedia/Biz-Panama-China-Arrest-01-kbfv/Biz-Panama-China-Arrest-01-kbfv-master1050.jpg" src="https://static01.nyt.com/images/2026/11/04/multimedia/Biz-Panama-China-Arrest-01-kbfv/Biz-Panama-China-Arrest-01-kbfv-master1050.jpg"/></div><figcaption><span>巴拿馬與台灣斷交一年後，習近平成為首位訪問巴拿馬的中國領導人。</span> <cite></cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Margarita Island gave them a lot of access and intelligence value,” said Isaac B. Kardon, an adjunct professor at the Johns Hopkins School of Advanced International Studies who specializes in Chinese maritime strategy.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「瑪格麗塔島為他們提供了大量接近關鍵設施的機會，也具有很大的情報價值，」約翰斯·霍普金斯大學國際問題高級研究學院研究中國海洋戰略的兼職教授艾薩克·卡登說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But the political opening started to close.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但政治上的有利局面開始發生變化。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid4","adv":""}' id="medium-rectangle-ad-3"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/world_4__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Varela left office in 2019, and his successor was far less receptive to Chinese investment. The Panamanian government began moving against the Margarita Island project.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">巴雷拉2019年卸任，其繼任者對中國投資的態度遠不如他積極。巴拿馬政府開始採取措施阻撓瑪格麗塔島項目。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Zhang sought Beijing’s help. Tingyun Han, his former assistant and translator, said she had gone to the Chinese Embassy in Panama City, hoping officials could persuade the Panamanian government to reconsider. The plea went nowhere.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">張亮向北京尋求幫助。他昔日的助理兼翻譯韓婷雲（音）說，她曾前往中國駐巴拿馬大使館，希望使館官員能夠說服巴拿馬政府重新考慮。但這一請求沒有得到任何結果。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The new Panamanian government “no longer wanted any Asian faces or Chinese enterprises involved,” Ms. Han told The Times from China.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">她從中國接受《紐約時報》採訪時說，巴拿馬新政府「不再想要任何亞洲面孔或中國企業參與」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Zhang’s problems deepened when his backer, a wealthy property financier named Gao Tianguo, lost his fortune. Mr. Gao’s lending businesses in China collapsed under billions of dollars of debt. He was arrested in 2020 and died two years later.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">張亮的資金支持者、富有的房地產金融商高天國失去財富後，他的處境進一步惡化。高天國在中國的信貸業務因數十億美元的債務而崩潰。他於2020年被捕，兩年後去世。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="張亮從巴拿馬科隆市市長費德里科·波利卡尼手中接過城市鑰匙。" data-src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-05/Biz-Panama-China-Arrest-05-master1050.jpg" src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-05/Biz-Panama-China-Arrest-05-master1050.jpg"/></div><figcaption><span>張亮從巴拿馬科隆市市長費德里科·波利卡尼手中接過城市鑰匙。</span> <cite>Municipality of Colon</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In 2022, Mr. Zhang agreed to transfer the port assets to Notarc Management Group, a Bahamas and Florida-based private equity firm. Within months, the deal incited an ownership dispute. Ye Cheng, a politically connected Chinese businessman who claimed a controlling stake in the project, accused Mr. Zhang of illegally seizing the company.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">2022年，張亮同意將港口資產轉讓給諾塔克管理集團，這是一家總部設在巴哈馬和美國佛羅里達州的私募股權投資公司。短短几個月內，這筆交易就引發了所有權爭端。聲稱擁有該項目控股權的中國商人葉成有著政治背景，他指控張亮非法奪取了公司控制權。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But Panamanian authorities declined to bring charges, concluding that Mr. Ye’s allegations amounted to a commercial dispute. Mr. Ye’s company, the Landbridge Group, did not reply to requests for comment.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但巴拿馬當局拒絕提出指控，認定葉成的指控屬於商業糾紛。葉成的公司嵐橋集團未回應置評請求。 </div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid5","adv":""}' id="medium-rectangle-ad-4"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/world_5__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China took a different view.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國方面卻有不同的看法。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In 2023, police officers pulled Ms. Han, Mr. Zhang’s former assistant, off a plane in her home city of Xian and drove her 12 hours to Rizhao, where Mr. Ye’s company has its headquarters, she said. Officers interrogated her so intensely about Mr. Zhang and the port deal, she said, that she vomited and was taken to a hospital. She later accused the local police of torture.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">韓婷雲說，2023年，警察在她家鄉西安把她從一架飛機上帶走，驅車12小時將她帶到葉成公司總部所在的日照。她說，警察就張亮和港口交易對她進行了高強度審訊，導致她嘔吐並被送往醫院。後來，她指控當地警方對她實施了酷刑。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Zhang became convinced that his adversaries in China were coming after him. In court filings in 2024, he described being followed to work by a white Nissan and chased through Panama City. He requested and received police protection.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">張亮越來越確信，他在中國的對手正在對他下手。在2024年的法庭文件中，他描述自己上班時被一輛白色日產車跟蹤，並在巴拿馬城遭到追逐。他申請並獲得了警方保護。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="在華盛頓向巴拿馬施壓、要求其削弱中國的影響力後，北京方面開始在中國港口扣留數百艘懸掛巴拿馬國旗的船隻。" data-src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-09/Biz-Panama-China-Arrest-09-master1050.jpg" src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-09/Biz-Panama-China-Arrest-09-master1050.jpg"/></div><figcaption><span>在華盛頓向巴拿馬施壓、要求其削弱中國的影響力後，北京方面開始在中國港口扣留數百艘懸掛巴拿馬國旗的船隻。</span> <cite></cite></figcaption></figure><figure class="article-inline-photo large"><div class="img-box"><img alt="「瑪格麗塔島為他們提供了大量接近關鍵設施的機會，也具有很大的情報價值，」約翰斯·霍普金斯大學國際問題高級研究學院研究中國海洋戰略的兼職教授艾薩克·卡登說。" data-src="https://static01.nyt.com/images/2026/11/04/multimedia/Biz-Panama-China-Arrest-03-kbfv/Biz-Panama-China-Arrest-03-kbfv-master1050.jpg" src="https://static01.nyt.com/images/2026/11/04/multimedia/Biz-Panama-China-Arrest-03-kbfv/Biz-Panama-China-Arrest-03-kbfv-master1050.jpg"/></div><figcaption><span>「瑪格麗塔島為他們提供了大量接近關鍵設施的機會，也具有很大的情報價值，」約翰斯·霍普金斯大學國際問題高級研究學院研究中國海洋戰略的兼職教授艾薩克·卡登說。</span> <cite></cite></figcaption></figure><figure class="article-inline-photo large"><div class="img-box"><img alt="自2019年以來，巴拿馬政府對中國投資的態度不再像以前那樣積極。" data-src="https://static01.nyt.com/images/2026/11/04/multimedia/Biz-Panama-China-Arrest-mhzf/Biz-Panama-China-Arrest-mhzf-master1050.jpg" src="https://static01.nyt.com/images/2026/11/04/multimedia/Biz-Panama-China-Arrest-mhzf/Biz-Panama-China-Arrest-mhzf-master1050.jpg"/></div><figcaption><span>自2019年以來，巴拿馬政府對中國投資的態度不再像以前那樣積極。</span> <cite></cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Panama in the Middle</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><b>夾在美中之間的巴拿馬</b></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">By the time the police stopped Mr. Zhang’s Mercedes in July, Panama had become the focus of tensions between Washington and Beijing.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">到7月警察攔下張亮的奔馳車時，巴拿馬已成為華盛頓與北京之間緊張關係的焦點。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Shortly after starting his second term, President Trump demanded that Panama loosen China’s grip on the Panama Canal. He accused a Hong Kong conglomerate that operated two major ports at the canal, one at either end, of being controlled by Beijing. In January, Panama’s Supreme Court declared the company’s port contract unconstitutional.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">川普總統在開啟第二個任期後不久，就要求巴拿馬削弱中國對巴拿馬運河的控制。他指責一家在運河兩端分別運營一座大型港口的香港企業集團受到北京的控制。今年1月，巴拿馬最高法院裁定，該公司的港口經營合同違憲。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China vowed to “take all necessary measures” to defend its interests in Panama. Chinese authorities started detaining hundreds of Panamanian-flagged vessels in China for inspection, disrupting trade.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國誓言「採取一切必要措施」捍衛在巴拿馬的利益。中國當局開始在中國扣押數百艘懸掛巴拿馬國旗的船隻進行檢查，導致貿易活動受到干擾。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Zhang was arrested the same week that China’s new ambassador arrived in Panama — and just five days before Panamanian officials were due in Beijing for talks to defuse the diplomatic standoff.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">張亮被捕的那一週，中國新任駐巴拿馬大使抵達巴拿馬。僅僅五天後，巴拿馬官員就將赴北京舉行會談，以化解兩國之間的外交僵局。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Panama’s foreign minister later said China had renewed a key maritime agreement that grants Panamanian-flagged ships preferential access to its ports.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">巴拿馬外交部長後來表示，中國續簽了一項重要的海運協議，該協議給予懸掛巴拿馬國旗的船隻進入中國港口的優惠待遇。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“From the moment they arrested him — and that is no coincidence — the disputes between China and Panama disappeared,” said Guillermo Cochez, a Panamanian diplomat and one of Mr. Zhang’s lawyers.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「從他們逮捕他的那一刻起——這絕非巧合——中國和巴拿馬之間的爭端就消失了，」巴拿馬外交官、張亮的律師之一吉列爾莫·科切斯說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">No evidence links his arrest to the diplomatic negotiations. But relations between China and Panama improved afterward. Extradition documents revealed that Beijing wanted control of Mr. Zhang’s assets in Panama without explicitly asking for the port project.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">沒有證據表明張亮被捕與外交談判存在關聯。但此後，中國與巴拿馬的關係確實有所改善。引渡文件顯示，北京希望取得對張亮在巴拿馬資產的控制權，但並未明確提出要取得港口項目。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="瑪格麗塔島擬建的港口是中國投資者擴大在巴拿馬商業版圖的整體努力的一部分。" data-src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-07/Biz-Panama-China-Arrest-07-master1050.jpg" src="https://static01.nyt.com/images/2026/11/03/multimedia/Biz-Panama-China-Arrest-07/Biz-Panama-China-Arrest-07-master1050.jpg"/></div><figcaption><span>瑪格麗塔島擬建的港口是中國投資者擴大在巴拿馬商業版圖的整體努力的一部分。</span> <cite></cite></figcaption></figure><figure class="article-inline-photo large"><div class="img-box"><img alt="8月，張亮的律師吉列爾莫·科切斯在拉霍伊塔監獄外，準備探視當事人。" data-src="https://static01.nyt.com/images/2026/11/04/multimedia/Biz-Panama-China-Arrest-04-kbfv/Biz-Panama-China-Arrest-04-kbfv-master1050.jpg" src="https://static01.nyt.com/images/2026/11/04/multimedia/Biz-Panama-China-Arrest-04-kbfv/Biz-Panama-China-Arrest-04-kbfv-master1050.jpg"/></div><figcaption><span>8月，張亮的律師吉列爾莫·科切斯在拉霍伊塔監獄外，準備探視當事人。</span> <cite></cite></figcaption></figure><figure class="article-inline-photo large"><div class="img-box"><img alt="瑪格麗塔島的入口。" data-src="https://static01.nyt.com/images/2026/11/05/multimedia/Biz-Panama-China-Arrest-cgpz/Biz-Panama-China-Arrest-cgpz-master1050.jpg" src="https://static01.nyt.com/images/2026/11/05/multimedia/Biz-Panama-China-Arrest-cgpz/Biz-Panama-China-Arrest-cgpz-master1050.jpg"/></div><figcaption><span>瑪格麗塔島的入口。</span> <cite></cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">On Aug. 21, a Panamanian court denied Mr. Zhang bail and ruled that the seriousness of the charges outweighed his claims of personal roots in Panama. In September, Panama’s Foreign Ministry said China’s extradition request was “appropriate.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">8月21日，巴拿馬一家法院拒絕了張亮的保釋申請，裁定他所面臨指控的嚴重程度超過了他所主張的個人與巴拿馬之間的深厚聯繫。9月，巴拿馬外交部表示，中國提出的引渡請求是「適當的」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Zhang was moved from La Gran Joya, a high-security prison outside Panama City, to another detention center nearby, while his lawyers pursue a final appeal.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">張亮已從巴拿馬城郊外戒備森嚴的大霍亞監獄轉移至附近的另一處拘留中心，他的律師正在進行最後的上訴。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China has said Mr. Zhang is a Chinese national, although he said he had renounced his Chinese citizenship and obtained citizenship from Saint Lucia in 2020. The Times reviewed copies of his permanent residency card, his Saint Lucia passport and his Chinese passport.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國方面稱張亮是中國公民，但張亮表示，他已於2020年放棄中國國籍並取得聖盧西亞國籍。《紐約時報》查閱了他的永久居留證、聖盧西亞護照和中國護照的副本。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Chinese authorities said Mr. Zhang’s transfer of the port terminal to Notarc had constituted embezzlement. He dismissed the allegations as a “sham.” (Notarc also sued him, seeking compensation for losses it says it incurred in the dispute.) Notarc did not respond to requests for comment.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國當局稱，張亮將港口碼頭轉讓給諾塔克集團的行為構成侵吞資產。他斥責這些指控是一場「騙局」。（諾塔克也對他提起了訴訟，要求他賠償該公司聲稱在這場糾紛中蒙受的損失。）諾塔克沒有回覆置評請求。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Zhang said the criminal case was a pretext for Beijing to seize the Margarita Island project and “get back into the canal.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">張亮說，這起刑事案件是北京奪取瑪格麗塔島項目的藉口，目的是「重新進入巴拿馬運河」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But, he warned, “what Panama doesn’t realize is the pressure won’t stop with extraditing me.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但他警告說：「巴拿馬沒有意識到的是，壓力不會隨著把我引渡回中國而結束。」</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><span><p class="cn-p">攝影：Daniel Berehulak</p><p class="cn-p">艾莎(Alexandra Stevenson)是《紐約時報》記者，主要報導中國經濟及其在全球的影響。</p><div class="" data-poster=""><div class="css-1i6tsou" data-poster=""><div class="css-hsn83p eqi4ubu0" data-poster=""><div class="" data-poster=""><p class="cn-p">Daniel Berehulak是時報攝影記者，常駐墨西哥城。</p></div></div></div></div></span></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/world/20261130/zhang-liang-china-panama/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>
