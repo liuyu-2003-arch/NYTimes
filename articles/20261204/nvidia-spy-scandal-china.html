@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英偉達間諜醜聞的真正警示 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">英偉達間諜醜聞的真正警示</h1>
+    <h2 class="en-headline">The Real Significance of the Nvidia Spy Scandal</h2>
+    <div class="meta-line">ALEX JOSKE <span style="margin: 0 8px;">•</span> 2026-12-04</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="" height="1050" src="https://static01.nyt.com/images/2026/12/03/opinion/03joske/03joske-master1050.jpg" width="1050"/><figcaption><span></span> <cite>Illustration by The New York Times</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Since its inception in 1983, the Ministry of State Security — China’s civilian spy agency — has been regarded as a relatively weak player in the country’s sprawling intelligence landscape.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">自1983年成立以來，中國文職間諜機構國家安全部一直被視為中國龐大情報機構體系中相對弱勢的角色。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">It struggled to carve out authority and influence in the shadow of China’s military intelligence services and the powerful national police apparatus. The ministry’s fixation on targeting the Chinese Communist Party’s political enemies held it back from becoming a truly international spy agency, and its operations were sometimes compromised by unsophisticated tradecraft.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在中國軍事情報部門和強大的國家警察機構的陰影下，該部一直難以確立自己的權威與影響力。國安部執著於針對中國共產黨的政治敵人，未能發展成為一個真正的國際間諜機構，且其行動有時會因不夠老練的間諜技術而受到損害。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The struggle between the United States and China over artificial intelligence is changing all that. China’s spy chief, Chen Yixin, is driving a generational realignment of his ministry toward a new mission: unwinding U.S. control of frontier A.I. Failure, in the party’s view, would mean nothing short of economic, military and political defeat by the United States. Mr. Chen has described the contest as “close-quarters combat.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">美國與中國之間圍繞人工智慧的爭奪正在改變這一切。中國情報主管陳一新正推動國安部進行一場代際調整，轉向一項新使命：打破美國對前沿人工智慧的控制。在中共看來，失敗無異於在經濟、軍事和政治上敗給美國。陳一新將這場較量形容為「短兵相接」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">That battle was thrown into stark relief by the revelations that the Nvidia chief executive, Jensen Huang, was in an intimate relationship with a Chinese businesswoman, Alice Huang. U.S. intelligence agencies suspect her of being a Chinese government asset who helped smuggle Nvidia chips to China in violation of U.S. export controls.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">隨著英偉達首席執行官黃仁勛與中國商人黃樂(Alice Huang)存在親密關係的消息曝光，這場較量被鮮明地擺在了檯面上。美國情報機構懷疑黃樂是中國政府的線人，曾協助違反美國出口管制規定向中國走私英偉達晶片。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/opinion_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Huang, after briefly stepping down, was reinstated as chief executive after President Trump intervened with the company’s board. Still, counterintelligence agencies and advocates for stronger controls on chips could not have wished for a more powerful unmasking of the changing priorities and ambitions of China’s intelligence services. Governments around the world have been handed an opportunity to rise to the challenge by strengthening policies and sharing intelligence to forcefully disrupt Chinese operations and tighten checks on where chips end up.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">黃仁勛短暫辭職後，經川普總統出面干預公司董事會，已恢復首席執行官一職。儘管如此，對於反情報機構以及主張加強晶片管制的人士而言，再沒有比這更有力的證據能夠揭露中國情報部門不斷變化的優先事項和野心。世界各國政府也因此獲得了一個契機，可以通過加強政策和共享情報來應對這一挑戰，從而有力打擊中方的行動，並加強對晶片流向的監管。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Under Chinese President Xi Jinping, the Ministry of State Security has spent the past decade reorganizing, modernizing, expanding and centralizing control over China’s messy network of intelligence units. This has included a campaign of personnel purges. Mr. Chen took part in this. Before taking over the spy agency in 2022, he led a campaign to root out officials suspected of corruption and disloyalty in the security services and judiciary, which he described as “turning the blade inward to scrape poison off the bone.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在中國國家主席習近平的領導下，國家安全部在過去十年間一直在對龐雜的情報單位網路進行重組、現代化改造、擴張和集中控制，其中就包括一場內部人員清洗運動。陳一新曾參與其中。在2022年執掌該間諜機構之前，他曾領導了一場行動，旨在清除安全部門和司法系統中涉嫌腐敗和不忠的官員，他將其形容為「刀刃向內、刮骨療毒」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The deepening competition over A.I. has brought even greater urgency to the ministry’s reinvention. Mr. Chen has voiced concern that rapid American advances in A.I. could pose grave security risks for China, potentially threatening Communist Party rule at home. And he has pointed to the use of A.I. in the war against Iran — in which the United States has harnessed its power to crunch data and identify military targets — implicitly warning that China could be at a dangerous disadvantage in a future conflict.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">日益激烈的人工智慧競爭使該部的重塑顯得更加緊迫。陳一新曾表達擔憂，認為美國在人工智慧領域的迅速進展可能對中國構成嚴重安全風險，甚至可能威脅到中國共產黨在國內的統治。他還指出人工智慧在對伊朗戰爭中的應用——美國在該戰爭中利用其強大算力處理數據並識別軍事目標，以此含蓄地警告，中國在未來的衝突中可能會處於危險的劣勢。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Chinese A.I. development, however, remains heavily dependent on Nvidia’s sophisticated chips and on the frontier models of OpenAI and Anthropic that, according to U.S. intelligence agencies, China covertly distills to advance its own technologies. In April, Mr. Chen added overcoming foreign restrictions on China’s access to critical technologies, particularly A.I., to the list of the ministry’s core missions, putting it on par with longstanding core Communist Party concerns such as counterespionage and combating political subversion at home. With this signal, Mr. Chen was instructing his intelligence officers to redirect attention toward what he has painted as the struggle against “external blockades.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">然而，中國的人工智慧發展仍然嚴重依賴英偉達的尖端晶片，以及OpenAI和Anthropic的前沿模型。美國情報機構稱，中國正祕密蒸餾這些模型以推進自身技術發展。今年4月，陳一新將突破外國對中國獲取關鍵技術（尤其是人工智慧）的限制列入了該部的核心任務清單，使其與反間諜和打擊國內政治顛覆等中共長期關注的核心事務並列。通過這一信號，陳一新指示他的情報官員將注意力轉向他所稱的「反封鎖」鬥爭。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Chen also sees A.I. as indispensable for revolutionizing the spy agency’s own capabilities in cyberespionage, surveillance and data analysis, and has called for greater use of advanced technologies in state security work. OpenAI has identified suspected China-based operators using A.I. to craft personalized recruitment approaches to American officials and policy analysts, as well as to generate social media content to stir opposition to A.I. data centers and influence technology policy in the United States.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">陳一新認為，人工智慧對於徹底改變該情報機構在網路間諜活動、監控和數據分析方面的能力至關重要，並呼籲在國家安全工作中更多地使用先進技術。OpenAI已發現疑似位於中國境內的操作人員利用人工智慧，為美國官員和政策分析人士量身定製招募方案，並生成社群媒體內容，以煽動對人工智慧數據中心的反對情緒，從而影響美國的科技政策。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">By comparison, Washington has been asleep at the wheel. American officials have been warning of the threat posed by Chinese espionage and influence operations for years. Yet the Trump administration has cut roughly 40 percent of the staff at the office responsible for coordinating America’s intelligence agencies and disbanded an F.B.I. task force charged with combating foreign efforts to influence American politics.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">相比之下，華盛頓卻一直疏於防範。多年來，美國官員一直在警告中國間諜活動和影響力行動構成的威脅。然而，川普政府卻削減了負責協調美國情報機構的辦公室約40%的人員，並解散了一個負責打擊外國勢力影響美國政治的聯邦調查局特別工作組。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/opinion_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In the Nvidia case, a classified intelligence warning about Mr. Huang’s relationship with the suspected Chinese spy circulated among top administration officials in the spring, yet Commerce Secretary Howard Lutnick repeatedly resisted efforts to stem the flow of advanced Nvidia chips to China.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在英偉達一案中，一份關於黃仁勛與這名疑似中國間諜關係的機密情報警告早在春季就在政府高級官員之間傳閱，但商務部長霍華德·盧特尼克卻一再阻撓遏制先進英偉達晶片流向中國的努力。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The consequences of failing to grasp the scale and changing priorities of China’s intelligence operations have been huge: Speaking of the Nvidia fiasco, a former National Security Council official responsible for A.I. policy and export controls called Washington’s failure to enforce controls on chip exports “one of the largest transfers of controlled technology to a U.S. adversary in history.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">未能認清中國情報行動的規模及其不斷變化的優先事項，已經帶來了巨大後果：在談到英偉達風波時，一位曾負責人工智慧政策和出口管制的國家安全委員會前官員將華盛頓未能執行晶片出口管制的行為稱為「歷史上向美國對手轉移受控技術規模最大的事件之一」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The United States and its allies need to dramatically strengthen their defenses, including by tightening coordination against chip smuggling, helping advanced A.I. labs combat cyberespionage and extraction of their technology, shielding business leaders and policymakers from covert influence through proactive intelligence warnings and moving to aggressively disrupt clandestine operations.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">美國及其盟友需要大幅加強防禦，包括加強協調以打擊晶片走私、幫助前沿人工智慧實驗室抵禦網路間諜活動和技術竊取、通過主動的情報預警保護商界領袖和政策制定者免受祕密影響，以及採取行動積極瓦解祕密行動。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Trump has said he intervened to get Mr. Huang reinstated at Nvidia to ensure the success of the company and of the American economy as a whole. The same resolve should be brought to preventing Beijing’s spies from stealing the technology behind that success.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">川普曾表示，他介入此事讓黃仁勛重返英偉達，是為了確保該公司乃至整個美國經濟的成功。同樣的決心也應用於阻止北京的間諜竊取支撐這一成功的技術。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><p class="cn-p">Alex Joske是戰略諮詢公司Garnaut Global的情報業務負責人，也是澳洲國立大學國家安全學院的研究員。他著有《Spies and Lies: How China’s Greatest Covert Operations Fooled the World》一書。</p><p class="cn-p">圖片來源：solarseven and Yulia Reznikov via Getty Images</p></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/opinion/20261204/nvidia-spy-scandal-china/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>

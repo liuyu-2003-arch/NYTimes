@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>巴菲特的西裝，中國製造 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">巴菲特的西裝，中國製造</h1>
+    <h2 class="en-headline">Warren Buffett’s Suits? They Were Made in China.</h2>
+    <div class="meta-line">JACOB GALLAGHER <span style="margin: 0 8px;">•</span> 2026-12-03</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo small-span-photo"><img alt="在一次中國之行中，由李桂蓮創立的大型服裝製造商大連大楊創世的裁縫為巴菲特量體裁衣，他從此迷上了這個品牌。" height="1024" src="https://static01.nyt.com/images/2026/12/02/fashion/02ST-BUFFETT-SUIT-STYLE-suit/02ST-BUFFETT-SUIT-STYLE-suit-jumbo.jpg" width="683"/><figcaption><span>在一次中國之行中，由李桂蓮創立的大型服裝製造商大連大楊創世的裁縫為巴菲特量體裁衣，他從此迷上了這個品牌。</span> <cite>Bill Pugliano/Getty Images</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">One day in the late 2000s, Warren Buffett, who died on Tuesday, decided to do away with his tidy tranche of pricey Italian suits. Gone were those finely made, if a bit frumpy, Zegna sport coats.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">2000年代末的一天，沃倫·巴菲特（他於本週二去世）決定淘汰自己那批數量可觀且價格不菲的義大利西裝。這些儘管略顯老氣但做工精良的傑尼亞外套就此退場。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Was this an act of sartorial rebellion from the “Oracle of Omaha”? Not so. He just found a better deal.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這是「奧馬哈先知」在著裝上的一次反叛嗎？並非如此。他只是找到了更划算的買賣。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">According to a Fortune article from 2009, during a trip to China, Buffett had been fitted by tailors from Dalian Dayang Trands, a mass apparel manufacturer founded by Li Guilian. China had emerged as the world’s nexus for cheap, efficient textile production, and Dalian Dayang Trands (now known in America as Trands) was a key producer for Main Street retailers including Macy’s and Banana Republic.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><span>根據2009年的一篇《財富》雜誌報導，在一次中國之行中，由李桂蓮創立的大批量服裝製造商大連大楊創世的裁縫曾為巴菲特量體裁衣。當時中國已成為全球廉價高效紡織品生產的中心，大連大楊創世（目前在美國名為Trands）是包括梅西百貨和香蕉共和國在內的主流零售商的重要生產商。</span></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">It offered Italian-fabric made-to-measure suits at a relative song, starting then at $700, around a third of the price of a Zegna custom suit at the time. (Fortune reported that though he asked for it, Buffett had not yet been sent a bill for the suits.) Buffett, an investor who was famously frugal, was smitten by the custom-for-nothing suits he received. He ordered two, then two more. Eventually, he claimed to have around 20 suits, all from Trands.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">該公司以相對低廉的價格提供採用意大利麵料的量身定製西裝，當時起價700美元，大約是同期傑尼亞定製西裝價格的三分之一。（《財富》報導稱，儘管巴菲特提出了要求，他始終沒有收到這些西裝的<span>帳單。）以節儉著稱的投資者巴菲特對收到的這些免費定製西裝愛不釋手。他先訂了兩套，接著又訂了兩套。最終，他聲稱自己擁有大約20套西裝，全部出自創世。</span></div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/style_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“They fit perfectly,” said Buffett in a gushy 2009 video he recorded for the company.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><span>「它們非常合身，」巴菲特在2009年為該公司錄製的一段充滿溢美之詞的影片中說。</span></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Throughout his career, Buffett wouldn’t ever pass up an opportunity to talk up the brands in his company’s portfolio. He slurped Cokes conspicuously and worked a cash register at Dairy Queen, both companies in Berkshire Hathaway’s holdings.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><span>在整個職業生涯中，巴菲特從不錯過任何大力宣傳其公司投資組合中品牌的機會。他曾高調地大口暢飲可口可樂，還在冰雪皇后操作過收銀機，這兩家公司均在伯克希爾·哈撒韋的持股名單中。</span></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">He had no such stake in Trands. He just liked them.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">他在創世並沒有這類持股。他只是喜歡這些衣服。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="巴菲特與Rocket Mortgage創始人丹·吉爾伯特一同接受深夜秀主持人塞斯·邁耶斯的採訪。" data-src="https://static01.nyt.com/images/2026/12/02/fashion/0202ST-BUFFETT-SUIT-STYLE-meyers/0202ST-BUFFETT-SUIT-STYLE-meyers-master1050.jpg" src="https://static01.nyt.com/images/2026/12/02/fashion/0202ST-BUFFETT-SUIT-STYLE-meyers/0202ST-BUFFETT-SUIT-STYLE-meyers-master1050.jpg"/></div><figcaption><span>巴菲特與Rocket Mortgage創始人丹·吉爾伯特一同接受深夜秀主持人塞斯·邁耶斯的採訪。</span> <cite>Peter Kramer/NBCU Photo Bank, via Getty Images</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“It’s been a long time since I got compliments on how I looked, but since I’m wearing Madame Li’s suits I get compliments all the time,” Buffett said in the video. He shared that he had convinced Bill Gates and Charlie Munger, Berkshire Hathaway’s vice chairman, to buy the company’s suits, musing that Buffett and Gates should open up Trands stores in America, a whim that never came to pass.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我已經很久沒聽人誇我的外表了，但自從穿了李女士的西裝，我一直受到誇獎，」巴菲特在影片中說。他表示自己說服了比爾·蓋茲和伯克希爾·哈撒韋副董事長查理·芒格購買該公司的西裝，並暢想自己和蓋茲應該在美國開設創世門店——這一突發奇想最終未能實現。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Still, the investor’s late-in-life focus on his wardrobe was atypical.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">不過，這位投資者在晚年對衣櫥的關注頗不尋常。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Buffett’s style “had formed back in 1949 when he was selling suits at JC Penney’s” wrote Alice Schroeder in “The Snowball,” her 2008 biography of Buffett. Berkshire Hathaway had originated as a textile manufacturer before Buffett took control of it in 1965 and turbocharged it into an investment juggernaut. That heritage had no bearing on Buffett’s own closet.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">艾麗斯·施羅德在其2008年出版的巴菲特傳記《滾雪球》(The Snowball)中寫道，巴菲特的穿衣風格「早在1949年他在傑西潘尼賣西裝時就已形成」。伯克希爾·哈撒韋在巴菲特於1965年取得控制權並將其強力打造成投資巨頭之前，原本是一家紡織品製造商。這段歷史傳統與巴菲特自己的衣櫥毫無關係。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/style_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Buffett ran a $50 million partnership that owned a textile business, yet he had never stopped looking like the Raggedy Man,” Schroeder wrote.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「巴菲特掌管著一家擁有紡織業務的5000萬美元合夥企業，但他看起來卻從未擺脫『衣衫襤褸之人』的形象，」施羅德寫道。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">As late as the early aughts, Buffett was still embarking on what Schroeder described as his “unloved annual chore of buying suits at Bergdorf’s.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">直到21世紀初，巴菲特仍在進行施羅德所說的「每年到Bergdorf家買一次西裝的苦差事」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">And indeed, even in those high-end suits, Buffett never shook off looking like a Midwestern salesman. As some of his rivals on the Forbes 500 indulged in fleeting trends of the moment such as double-breasted power suits, or silk ties more colorful than Hawaiian shirts, Buffett looked like a diligent follower of “Dress for Success,” John T. Molloy’s 1975 instruction manual for corporate passibility.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><span>事實上，即便穿著那些高端西裝，巴菲特也從未擺脫中西部推銷員的氣質。當《富比士》500強榜單上的一些競爭對手沉迷於雙排扣權力西裝，或比夏威夷襯衫還要花哨的真絲領帶等一時潮流時，巴菲特看起來卻像是約翰·T·莫洛伊1975年出版的職場得體著裝指南《成功著裝》(Dress for Success)的勤勉奉行者。</span></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">That remained true even in his Trands suits. Buffett may well have earned more compliments, as he said, from those made-to-measure suits, but for the most part, they still weren’t fancy. They never earned him a spot on any best dressed list.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">即便換上了創世西裝，情況依然如此。正如他所說，這些量身定製的西裝或許確實為他贏得了更多讚美，但在大多數情況下，它們依然算不上華麗。它們從未讓他登上任何最佳著裝榜單。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">And Buffett wouldn’t have cared if they had. Those Chinese-made suits gave him something he valued much more: the ability to crow about a good bargain. In public appearances, Buffett would often extol the virtues of austerity and not wasting money on indulgent purchases. (Set aside the “Woodstock of Capitalism,” Berkshire Hathaway’s annual convention, where there were a bounty of products for sale from brands that Buffett backed, including Brooks running sneakers and Fruit of the Loom boxers, branded with his and Munger’s faces.)</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">即使登上了，巴菲特也不會在意。這些中國製造的西裝給了他更看重的東西：炫耀自己淘到便宜貨的資本。在公開場合，巴菲特經常讚美節儉以及不把錢浪費在放縱消費上的美德。（且不論被稱為「資本主義的伍德斯托克」的伯克希爾·哈撒韋年度大會上會出售大量巴菲特支持品牌的商品，包括均印有他和芒格頭像的Brooks跑鞋和Fruit of the Loom平角內褲。）</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Still, Buffet was a billionaire who ate from McDonald’s and lived in the Omaha house he bought in 1958 for $31,500.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">儘管如此，巴菲特仍是一位吃麥當勞、住在1958年花3.15萬美元買下的奧馬哈房子裡的億萬富翁。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/style_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">That Buffett claimed to own only around 20 suits, even as a man who wore them daily into his 90s, was itself a reflection of his frugality.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">即便作為一個直到90多歲仍每天穿西裝的人，巴菲特聲稱自己只有大約20套西裝，這本身就反映出他的節儉。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In a 2013 interview on CBS, he might have said it best himself: “I don’t need fancy food. I don’t need fancy clothes.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><span>在2013年接受哥倫比亞廣播公司(CBS)採訪時，他自己或許總結得最為貼切：「我不需要精緻的食物。我不需要華麗的衣服。」</span></div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><div class="css-1i6tsou" data-poster=""><div class="css-hsn83p eqi4ubu0" data-poster=""><div class="" data-poster=""><p class="cn-p">Jacob Gallagher是《紐約時報》記者，報導時尚和風尚類選題。</p><p class="cn-p">翻譯：經雷</p><div class="" data-poster=""><br/></div></div></div></div></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/style/20261203/warren-buffett-suits/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>
