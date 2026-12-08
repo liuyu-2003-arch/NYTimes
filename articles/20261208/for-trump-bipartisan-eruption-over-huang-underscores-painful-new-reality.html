@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>川普誤判英偉達事件 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">川普誤判英偉達事件</h1>
+    <h2 class="en-headline">For Trump, Bipartisan Eruption Over Huang Underscores Painful New Reality</h2>
+    <div class="meta-line">PETER BAKER <span style="margin: 0 8px;">•</span> 2026-12-08</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="週五，川普總統離開白宮，前往安德魯斯聯合基地。" height="700" src="https://static01.nyt.com/images/2026/12/06/multimedia/06dc-trump-assess-vltw/06dc-trump-assess-vltw-master1050.jpg" width="1050"/><figcaption><span>週五，川普總統離開白宮，前往安德魯斯聯合基地。</span> <cite>Alex Kent/The New York Times</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">For years, President Trump has blown past one furor after another with the help of a compliant party and the short attention span of the political-media culture. But his move-along-nothing-to-see-here approach to controversy has unraveled in the face of a sex-and-spying scandal that has emboldened even allies to defy their president.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這些年來，川普總統憑藉一個唯命是從的政黨，以及政治媒體文化中人們注意力不集中的特點，接連挺過一場又一場風波。但他那種「散了吧，沒什麼可看」的應對爭議方式在一樁性醜聞加間諜醜聞面前失靈了——這樁醜聞甚至讓他的盟友們也膽敢違抗總統。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Trump misjudged the politics of the Nvidia case so utterly that it has left him isolated, even as he is already struggling to find his way in a post-midterm Washington where power is shifting and both parties are starting to look beyond him. If he thought he could simply force the capital to accept his “exoneration” of Jensen Huang, he is learning a painful lesson in the new limits of his ability to dictate reality.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">川普嚴重誤判了英偉達案的政治形勢，以至於陷入孤立；與此同時，他本已在期中選舉後的華盛頓艱難尋找方向，此時權力正在轉移，兩黨都開始把目光投向川普之外。如果他以為自己可以乾脆迫使華盛頓接受他對黃仁勛的「免責」，那麼他正在為自己操控現實能力的全新局限付出痛苦的代價。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The president evidently did not realize the depth of hawkishness toward China prevalent these days in both parties. Nor, it seems, did he understand how politically explosive it would be to give a billionaire tech lord a free pass not just for an affair with a reputed Chinese intelligence asset but also for endangering national security by failing to control the flow of powerful semiconductor chips. Mr. Trump appeared surprised that Republicans did not simply fall in line behind him, and he has dragged his possible successor, Vice President JD Vance, into the storm.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">總統顯然沒有意識到，兩黨如今對華的鷹派情緒已然根深蒂固。他似乎也不明白，不僅要為一位科技巨頭億萬富翁與一名據稱是中國情報人員的婚外情開脫，還要為其因未能控制高性能半導體晶片的流通而危及國家安全的行為開脫，這在政治上將引發何等巨大的風波。川普似乎對共和黨人沒有簡單地追隨他而感到意外，而且他還把自己可能的繼任者、副總統JD·萬斯拖入了風暴。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“It seems that post-election, the president’s magic wand has lost some of its powers,” said former Representative Carlos Curbelo, a Republican from Florida and a critic of Mr. Trump. “On the Huang scandal, Congress has drawn a clear and bipartisan red line, and I think we could see more of this on other issues in the next Congress.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「看來選舉之後，總統的魔杖失去了一些魔力，」前佛羅里達州共和黨眾議員、川普的批評者卡洛斯·柯貝洛說。「在黃仁勛醜聞上，國會已劃出了一條明確且獲得兩黨支持的紅線，我認為在下一屆國會，我們可能會在其他問題上看到更多類似情況。」</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/usa_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Indeed, as disastrous as last week’s hearings were with lame-duck Republicans still in charge, they may be only a taste of what is to come when Democrats take over Congress in January. There is already talk of more hearings, subpoenas, even possibly impeachment, if not for Mr. Trump, then perhaps for someone like Howard Lutnick, the commerce secretary.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">的確，上週的聽證會雖然由跛腳鴨共和黨人掌控，結果已相當慘烈，但這可能只是1月民主黨接管國會後局面的預演。已經有人在討論更多的聽證會、傳票，甚至可能是彈劾——如果不是針對川普本人，或許也是針對商務部長霍華德·盧特尼克這樣的人。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">New polling makes clear how rocky the terrain for Mr. Trump may be. Only 19 percent of Americans support Mr. Huang’s being reinstated as chief executive of Nvidia, according to a survey by The Economist and YouGov, while 43 percent oppose it, a striking 2-to-1 ratio in a country that has been polarized down the middle for so long.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">最新民意調查清楚地表明，川普面臨的處境可能有多麼艱難。根據《經濟學人》與YouGov的一項調查，只有19%的美國人支持黃仁勛復職英偉達首席執行官，43%反對；在一個兩極分化到雙方長期五五開的國家，出現二比一的比例令人震驚。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But what was particularly arresting was that the ratio rose to 3 to 1 once Mr. Trump was entered into the equation, with 60 percent disapproving of the president’s intervention on Mr. Huang’s behalf versus 19 percent approving. In other words, Mr. Trump’s involvement drew more public condemnation than Mr. Huang’s own admitted misconduct.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但尤其引人注目的是，一旦把川普納入考量，這一比例上升到了三比一：60%的人不贊成總統為黃仁勛出面干預，19%贊成。換句話說，川普的介入引發的公眾譴責，甚至超過了黃仁勛自己承認的不當行為。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I don’t know if he misjudged the reaction, but regardless, he should not have intervened,” said Representative Don Bacon, an outgoing Republican from Nebraska. “I don’t know if he cares. He appears oblivious to me.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我不知道他是否誤判了反應，但無論如何，他都不應該干預，」即將離任的內布拉斯加州共和黨眾議員唐·貝肯說。「我不知道他是不是在意。在我看來，他似乎對此並未察覺。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Bacon said that he was troubled not just by the national security implications but also the financial ties that Mr. Trump and his family have with Nvidia, including contributions to the president’s favorite projects. “It looks and smells like corruption,” Mr. Bacon said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">貝肯說，令他不安的不僅是國家安全影響，還有川普及其家族與英偉達的財務關係，包括對總統心儀項目的捐款。「這看起來、聞起來都像腐敗，」貝肯說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The White House did not immediately respond to a request for comment on Sunday.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">白宮週日沒有立即回應置評請求。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="週四，英偉達首席執行官黃仁勛在華盛頓美國國會大廈向參議院銀行、住房和城市事務委員會作證。" data-src="https://static01.nyt.com/images/2026/12/06/multimedia/06dc-trump-assess-huang-htkv/06dc-trump-assess-huang-htkv-master1050.jpg" src="https://static01.nyt.com/images/2026/12/06/multimedia/06dc-trump-assess-huang-htkv/06dc-trump-assess-huang-htkv-master1050.jpg"/></div><figcaption><span>週四，英偉達首席執行官黃仁勛在華盛頓美國國會大廈向參議院銀行、住房和城市事務委員會作證。</span> <cite>Kenny Holston/The New York Times</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Trump has seemed at a loss ever since the elections last month swept away Republicans in the largest congressional landslide defeat that either party has endured since Watergate. He has, for all practical matters, accepted the results without accepting that they had anything to do with him, much less changing course to address broad public discontent with his presidency.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在上月的選舉中，共和黨經歷了水門事件以來兩黨任何一方遭遇的最慘重國會選舉失利，自那以後，川普似乎一直不知所措。從實際角度來看，他接受了結果，卻不接受這些結果與他有任何關係，更不用說改變路線，去回應公眾對其總統任期的廣泛不滿。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">One day he suggests he could work with newly ascendant Democrats; another day, he authorizes his White House counsel to threaten them with criminal prosecution if they hold hearings he considers out of line. He called Senator Chuck Schumer, Democrat of New York, to congratulate him on winning a leadership contest, then posted an image of the “Seditious Six” Democratic lawmakers Mr. Trump accuses of treason for making a video he disliked.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">某一天，他表示自己可以與新崛起的民主黨人合作；另一天，他授權白宮法律顧問威脅稱，如果民主黨人舉行他認為越界的聽證會，就對他們提起刑事起訴。他打電話給紐約州民主党參議員查克·舒默，祝賀其贏得領導權競爭，隨後又發布一張「煽動六人組」民主黨議員的圖片，指控他們製作一段他不喜歡的影片，從而犯有叛國罪。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/usa_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">While much of the time lately he appears to be in a state of denial, Mr. Trump has also let slip that he recognizes the public reproach and apparently feels sorry for himself. Last week, he shared online an A.I.-generated video with himself in the role of George Bailey in “It’s a Wonderful Life” bemoaning his fate on the snowy bridge and contemplating suicide.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">儘管最近大部分時間，他似乎都處於否認狀態，川普也偶爾顯得好像認識到公眾的斥責，並且顯然為自己感到難過。上週，他在網上分享了一段人工智慧生成的影片，由他自己扮演《生活多美好》(It’s a Wonderful Life)中的喬治·貝利，在積雪的橋上哀嘆命運並考慮自殺。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Maybe I made a mistake,” the dejected Donald-as-George says in the video. “Maybe I should have never taken this job. I gave up everything, my family, my businesses, my privacy. I put myself through hell because I believed this country was worth fighting for. And for what? I fought for people who turned their backs on me. I fought for people who can’t seem to understand that you can’t fix everything overnight.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「也許我犯了一個錯誤，」影片中沮喪的「唐納德版喬治」說。「也許我根本不該接受這份工作。我放棄了一切，我的家庭、我的生意、我的隱私。我讓自己經歷地獄，因為我相信這個國家值得為之奮鬥。結果呢？我為那些背棄我的人而戰。我為那些似乎不明白問題不可能一夜之間解決的人而戰。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The faux Mr. Trump goes on: “The people I thought would stand beside me disappeared. The people I thought I could trust abandoned me.” Then former President Ronald Reagan, playing the role of Clarence the angel, arrives to show him what the country would have been like without him as president, a dystopian “Democratville” of economic misery. Like George Bailey, Mr. Trump realizes he has made a difference after all.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">然後這個假川普繼續說道：「我以為會站在我身邊的人消失了。我以為可以信任的人拋棄了我。」然後，扮演成天使克拉倫斯的前總統羅納德·雷根登場，向他展示如果沒有他當總統，這個國家會是什麼樣——一個經濟慘淡的反烏托邦「民主黨鎮」。就像喬治·貝利一樣，川普意識到自己終究還是發揮了作用。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The video, of course, plays to the president’s regular claim to have “saved” America from dangerous Democrats and serves as a message to doubting Republicans not to abandon him. But perhaps unintentionally, it is also revealing to have Mr. Trump promote even a fake version of himself expressing doubt and distress, effectively underscoring that he has reached a nadir of his presidency.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">當然，這段影片呼應了總統慣常的說法：他把美國從危險的民主黨人手中「拯救」了出來，同時也向心存疑慮的共和黨人傳遞信息：不要拋棄他。但或許在無意間，讓川普通過一個虛構的自己來表達懷疑和痛苦，這反而暴露了他的處境，實際上凸顯出他的總統任期已跌至谷底。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The bipartisan rebellion against Mr. Trump over Nvidia last week in some ways resembled the Jeffrey Epstein case, the only other time that both parties joined together so strongly against the president in his second term. Although the details are different in important respects — among other things, Mr. Huang has not been charged with a crime and Mr. Trump disavowed Mr. Epstein after years of friendship — the questions then as now revolved around wealth, sex, selective justice and the perception of elite impunity.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">上週圍繞英偉達事件爆發的兩黨聯合反抗川普的浪潮，在某些方面類似傑弗里·愛潑斯坦案——那是他第二任期內僅有的另外一次，兩黨如此強烈地聯合反對總統。儘管細節在重要方面不同——例如，黃仁勛尚未被指控犯罪，而川普在與愛潑斯坦結交多年後曾與其切割——但當時和現在一樣，問題都圍繞財富、性、選擇性司法以及精英階層不受處罰的印象。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">While Mr. Trump last year repeatedly tried to move the national conversation on from Mr. Epstein’s crimes, Congress refused to let it go and passed a law requiring the Justice Department to release millions of pages of documents. Dissatisfied with the Trump administration’s compliance with the law, Congress just last week passed new legislation intended to compel the disclosure of more files.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">川普去年曾多次試圖將全國輿論的焦點從愛潑斯坦的罪行上轉移開，但國會拒絕就此罷休，並通過一項法律，要求司法部公布數百萬頁文件。由於對川普政府遵守該法的情況不滿，國會上週剛通過新立法，意在強制披露更多文件。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Trump has not said whether he will sign the bill, but a White House spokeswoman has said that the administration complied with the original law, and the Justice Department has criticized this new legislation. The Senate passed it without objection and only four House members voted against it, indicating that Congress could easily override a veto if it chose to.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">川普尚未表示是否會簽署該法案，但白宮發言人表示政府已遵守了原法律，司法部則批評這項新立法。參議院在無人反對的情況下通過了該法案，眾議院只有四名議員反對，這表明如果國會願意，完全可以輕鬆地推翻總統的否決</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="在華盛頓特區舉行的參議院銀行委員會對英偉達首席執行官黃仁勛的質詢會上，來自路易斯安那州的共和黨參議員約翰·甘迺迪和來自北卡羅萊納州的共和黨參議員湯姆·蒂利斯。" data-src="https://static01.nyt.com/images/2026/12/06/multimedia/06dc-trump-access-republicans-hptg/06dc-trump-access-republicans-hptg-master1050.jpg" src="https://static01.nyt.com/images/2026/12/06/multimedia/06dc-trump-access-republicans-hptg/06dc-trump-access-republicans-hptg-master1050.jpg"/></div><figcaption><span>在華盛頓特區舉行的參議院銀行委員會對英偉達首席執行官黃仁勛的質詢會上，來自路易斯安那州的共和黨參議員約翰·甘迺迪和來自北卡羅萊納州的共和黨參議員湯姆·蒂利斯。</span> <cite>Alex Kent/The New York Times</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">As the Nvidia scandal arrived on Capitol Hill last week, Mr. Trump appeared to think he could keep it from boiling over, just as he once thought he could do with the Epstein dispute. Shortly after the Senate hearing began, he followed his usual strategy and went on the attack, publicly excoriating Senator Elizabeth Warren, Democrat of Massachusetts, for her sharp questioning of Mr. Huang as if it were just one more party-line contest between Democrats and Republicans.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">上週，隨著英偉達醜聞在國會山莊發酵，川普似乎認為自己能阻止事態升級，就像他一度以為能處理愛潑斯坦爭端一樣。參議院聽證會開始後不久，他遵循慣常策略發起攻擊，公開痛斥麻薩諸塞州民主党參議員伊麗莎白·沃倫對黃仁勛的尖銳質詢，彷彿那不過是又一場民主黨和共和黨之間的黨派之爭。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">After it quickly became clear that Republicans were taking just as hard a line against Mr. Huang as Ms. Warren was, a seemingly surprised Mr. Trump pivoted. In a brief interview with The New York Times even as the hearing was proceeding, he said that “Republicans should do whatever they want to do to feel comfortable” in investigating the matter. But in the days since, he has shifted back to defending Mr. Huang again, saying that he saw “nothing that would make him leave the company” and “nothing criminal certainly.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">當很快清楚共和黨人對黃仁勛的強硬態度不亞於沃倫時，川普似乎有些驚訝，隨即轉變了態度。在聽證會進行期間接受《紐約時報》簡短採訪時，他表示，在調查此事時「共和黨人應該做任何讓他們感到安心的事」。但此後幾天，他又轉回為黃仁勛辯護，說自己認為「沒有任何足以讓他離開公司的理由」，而且「肯定沒有任何犯罪」。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/usa_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Congressional Republicans focused their questioning on Mr. Huang, Nvidia, China and any possible damage to national security rather than on the actions by Mr. Trump and Mr. Vance, who at the president’s request called Nvidia’s board to press for Mr. Huang’s reinstatement. The Republicans understood that Democrats were using the issue against Mr. Trump, but while they did not join that pile-on, they were not willing to come to his defense, either.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">國會共和黨人將質詢集中在黃仁勛、英偉達、中國以及任何可能的國家安全損害上，而不是川普和萬斯的行動——萬斯曾應總統要求致電英偉達董事會，敦促恢復黃仁勛職務。共和黨人明白民主黨人在利用這個問題打擊川普，但是，儘管他們沒有加入圍攻，也不願為他辯護。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“In a month, many of these Republican senators will no longer be called chairman,” noted Sara Fagen, a technology and data entrepreneur who served as White House political director under President George W. Bush. “Whether they say it out loud or not, they all blame the president for being in the minority.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「一個月後，這些共和黨參議員中的許多人將不再被稱為主席，」曾在喬治·W·布希總統任內擔任白宮政治主任的科技與數據企業家薩拉·費根指出。「不管他們是否大聲說出來，他們都在責怪總統讓他們成了少數派。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">And whether Mr. Trump says it out loud or not, he is increasingly being made aware of the consequences of that new reality.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">而不管川普是否大聲說出來，他都在日益清晰地意識到這個新現實所帶來的後果。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><span><p class="cn-p">Peter Baker是《紐約時報》首席白宮記者。川普是他報導的第六任美國總統，有時他也撰寫將總統和美國政府置於更宏觀的背景和歷史框架下的分析性文章。</p><div class="" data-poster=""></div></span></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/usa/20261208/for-trump-bipartisan-eruption-over-huang-underscores-painful-new-reality/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>
