@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>想養狗但沒條件？在中國，你可以用app租賃寵物 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">想養狗但沒條件？在中國，你可以用app租賃寵物</h1>
+    <h2 class="en-headline">Want a Pet but Don’t Have the Space or Money? China Has a Rental App for That.</h2>
+    <div class="meta-line">BERRY WANG, TIFFANY MAY <span style="margin: 0 8px;">•</span> 2026-12-09</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="在中國，「汪步」應用的用戶租來雪納瑞犬「威士忌」和比格犬「奧斯卡」，帶它們外出散步。" height="526" src="https://static01.nyt.com/images/2026/12/02/multimedia/02int-China-pets-01-glbw/02int-China-pets-01-glbw-master1050.jpg" width="1050"/><figcaption><span>在中國，「汪步」應用的用戶租來雪納瑞犬「威士忌」和比格犬「奧斯卡」，帶它們外出散步。</span> <cite>Lexie Li and Sylvia Xu</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In China, you can pay for someone to carry you up a mountain, share a meal or accompany you to the hospital. Now, you can also hire someone else’s pet to make you happy.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在中國，你可以花錢請人背你上山、陪你吃飯或陪你上醫院。現在，你還可以花錢租別人的寵物，讓自己開心起來。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">A tech company in Shanghai recently began offering an unusual service: For 15 cents, or 1 renminbi, to $45 per hour, users of WangBu (or “woof step”) can choose from more than 1,000 pets, including dogs and cats but also parrots, lizards, rabbits and hamsters.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">上海一家科技公司最近推出了一項不同尋常的服務：用戶可以在一個名為「汪步」的平台上租寵物，每小時收費從1元到300元人民幣不等。平台上有1000多隻寵物可供選擇，不僅有貓狗，還有鸚鵡、蜥蜴、兔子和倉鼠。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Not every pet lover has the resources to take care of one,” the appmakers wrote when the service was launched in March. “Wangbu hopes to give you more options.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「並不是每一個喜歡寵物的人都有條件養寵物，」這款應用的開發者在今年3月推出服務時寫道。「汪步希望給你更多的選擇。」 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The platform is popular in Beijing, Shanghai and Guangzhou, where users say the appeal is no-strings-attached companionship at a time of economic uncertainty. Low incomes, high rents and small apartments make pet ownership a luxury for many young people.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">該平台在北京、上海和廣州很受歡迎。用戶說，在經濟不確定時期，這種無需承擔長期責任的陪伴頗具吸引力。收入低、房租高、居住空間狹小，使養寵物成為許多年輕人負擔不起的奢侈享受。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/china_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">It has been criticized by animal rights groups that worry about the lack of safeguards. WangBu and its parent company, Shenhuanxin Technology, did not respond to multiple queries from The New York Times. The company is not publicly listed, and information about its revenue is not available.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">一些動物權益保護組織對該平台提出了批評，擔心其缺乏必要的保障措施。汪步及其母公司Shenhuanxin Technology均未回應《紐約時報》的多次詢問。該公司未上市，其營收情況無從得知。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Designed like Airbnb for animals, the platform features photos of pets and lists their availability. Owners can describe the animals using a sliding scale in four categories: quiet/loud, independent/clingy, lazy/active and introverted/extroverted. Many have “cover letters” as well. The profile of Lexie Li’s schnauzer, Whisky, in Beijing says he “loves human beings so much. A typical happy dog.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">汪步設計得像寵物版愛彼迎，展示寵物的照片，並列出可用時間。主人可以用四個類別的滑動量表描述動物：安靜或吵鬧、獨立或粘人、懶散或活躍、內向或外向。許多寵物還有「自薦信」。北京狗主人李樂協（音）的雪納瑞「威士忌」的簡介寫著，他「非常喜歡人類。一隻典型的快樂狗狗。」 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Zhang Fei and Guan Yu, a capybara and a pony, both named after historical Chinese warlords, were recently available to rent for $75 and $120 per hour in Shenzhen.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">近日，在深圳，一隻名叫「張飛」的卡皮巴拉和一匹名叫「關羽」的小馬可供出租，它們的名字都取自中國歷史上的武將，每小時的租金分別為500元和800元。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Renters also can rate pets according to their affinity for humans, cleanliness and obedience. Most get five stars, but some have only four stars for obedience.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">租客還可以根據寵物的粘人程度、清潔程度和服從性給它們打分。大多數寵物都獲得了五星好評，但有些寵物在服從性方面只得了四顆星。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The service is the latest iteration of China’s companionship economy, hourly paid services that promise the emotional support typically provided by family and friends. State media estimated the industry to be worth about 50 billion renminbi, or $7 billion, in 2025.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這是中國「陪伴經濟」的最新形式。這類按小時收費的服務旨在為人們提供通常由家人和朋友給予的情感支持。據中國官方媒體估算，2025年這一行業的規模約為500億元人民幣。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I really love animals. I have two cats and a dog in my hometown,” said Rannie Wu, 25, an employee of a state-owned enterprise. “But I work in Shanghai and they’re not with me. I often miss them a lot.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我真的很喜歡動物。我老家有兩隻貓和一隻狗，」25歲的國有企業員工蘭妮·吳說。「但我在上海工作，它們不在我身邊。我經常很想念它們。」 </div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/china_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Ms. Wu rented a whippet in September.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">今年9月，她租了一隻惠比特犬。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“If I’m able to in the future, I might adopt a stray cat or dog,” she said. “To me, pets are family, and if I had them, I’d want to create a better, more comfortable living environment for them.” At the moment she cannot afford a more spacious apartment, she said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「如果以後有條件的話，我可能會收養一隻流浪貓或流浪狗，」她說。「對我來說，寵物就是家人。如果養了它們，我就希望能給它們創造一個更好、更舒適的生活環境。」她說，目前自己還負擔不起更寬敞的住房。</div></div></div><figure class="article-inline-photo"><div class="img-box"><img alt="「汪步」應用程序上可供出租的寵物。從左至右依次為：肥尾守宮、侏儒倉鼠、雪貂和卡皮巴拉。" data-src="https://static01.nyt.com/images/2026/12/02/multimedia/02int-china-pets-vjtf/02int-china-pets-vjtf-jumbo.jpg" src="https://static01.nyt.com/images/2026/12/02/multimedia/02int-china-pets-vjtf/02int-china-pets-vjtf-jumbo.jpg"/></div><figcaption><span>「汪步」應用程序上可供出租的寵物。從左至右依次為：肥尾守宮、侏儒倉鼠、雪貂和卡皮巴拉。</span> <cite></cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">More than 40 percent of pet owners in urban areas are in their 20s and 30s and make up the majority who drive China’s nascent pet economy, which reached $46.9 billion in 2025, according to state media. The demand for animal companionship reflects young people’s loneliness, experts say.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">據中國官方媒體報導，城市養寵人群中，20多歲和30多歲的人佔比超過40%，他們是推動中國新興寵物經濟發展的主力軍。2025年，中國寵物經濟規模達到3130億元。專家表示，對寵物陪伴的需求折射出年輕人的孤獨。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Xiang Biao, the director of the Max Planck Institute for Social Anthropology in Germany, said that renting pets creates the feeling of having a family for a generation that largely grew up as only children.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">德國馬克斯·普朗克社會人類學研究所所長項飆表示，對於基本上以獨生子女身份長大的一代人來說，租寵物能讓他們獲得一種擁有家庭的感覺。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“The cost of building a family is too high, not just economically,” he said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「組建家庭的成本太高了，不僅僅是經濟上，」他說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">For some pet owners, the platform is a way to share the joy with others. Sylvia Xu, a freelancer in Shanghai, signed up to find company for her beagle, Oscar, while she works. “Oscar was abused in the past, and I hope this will help him receive lots of love from others,” she said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"> 對一些寵物主人來說，這個平台是與他人分享養寵樂趣的一種方式。上海的自由職業者西爾維亞·許（音）註冊了該平台，希望在自己工作時有人陪伴她的比格犬奧斯卡。「奧斯卡以前遭受過虐待，我希望通過這種方式，讓它得到更多人的關愛，」她說。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/china_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">She always checks to see if Oscar is comfortable before letting the renter take him. “So far, everyone who’s come to pick up Oscar has been a young woman, and they’re all affectionate with him,” she added. “Oscar is always very happy when he comes back.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">每次讓租客帶走奧斯卡之前，她都會先確認它是否自在。「到目前為止，來接奧斯卡的都是年輕女性，她們都很疼愛它，」她還說。「奧斯卡每次回來都特別開心。」 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Vivi Shen, a 35-year-old freelance designer, said WangBu treated animals as commodities and exposed them to risk. She and some animal lovers banded together to ask WangBu about its safety protocols, but received no answer.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">35歲的自由設計師沈薇薇（音）說，汪步把動物當作商品，使它們面臨風險。她和一些動物愛好者聯合起來，向汪步詢問其安全保障措施，但沒有得到答覆。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I hope to nip this problem in the bud rather than wait until something actually happens and then condemn it,” she said in an interview. Social media posts calling for a boycott received thousands of likes.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我希望把這個問題消滅在萌芽狀態，而不是等到真的出了事再去譴責，」她在接受採訪時說。社群媒體上呼籲抵制該平台的帖子獲得了數千個點讚。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In China, the legal system largely treats pets as property, and there are no laws protecting against abuse or abandonment.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在中國，法律體系在很大程度上將寵物視為財產，沒有法律保護它們免遭虐待或遺棄。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The platform allows pet owners to track the location of the renter, who is required to keep dogs leashed during walks, but states that responsibility for the pet’s safety ultimately falls on the owner.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">該平台允許寵物主人追蹤租客的實時位置，要求租客遛狗時拴繩，但聲明寵物安全最終由主人負責。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Arina Huang, 26-year-old technology worker in Shanghai,was happy to pay $3 an hour to walk Oscar, the beagle. After finishing her full-time job, she ran alongside him on the grass, holding the leash tight.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">26歲的阿里納·黃（音）在上海從事科技行業，她很樂意每小時花20元租來比格犬奧斯卡，享受遛狗的樂趣。下班後，她緊抓著繩子，和奧斯卡一起在草地上奔跑。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid4","adv":""}' id="medium-rectangle-ad-3"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/china_4__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">She liked dogs, but probably could not “bear the responsibilities or afford the time” to care for a dog full time, she said in an interview.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">她在接受採訪時說，自己喜歡狗，但如果真的養一隻狗，恐怕「承擔不起這個責任，也沒有那麼多時間」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Walking them every day feels too tiring,” she added. “They have so much energy. So renting one meets my needs just fine.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「每天遛它們太累了，」她補充說。「它們精力太旺盛了。所以租一隻剛好滿足我的需求。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><p class="cn-p">Berry Wang是《紐約時報》記者/研究員，常駐香港。</p><p class="cn-p">Tiffany May是時報駐香港記者，報導香港和更廣泛地區的政治、商業和文化議題。</p></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/china/20261209/china-pet-rental-app/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>

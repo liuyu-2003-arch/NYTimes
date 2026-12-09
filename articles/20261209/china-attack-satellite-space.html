@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>「試驗三十三號」衛星面紗揭開 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">「試驗三十三號」衛星面紗揭開</h1>
+    <h2 class="en-headline">New Images of Attack Satellite Highlight China’s Rapid Space Advances</h2>
+    <div class="meta-line">JULIAN E. BARNES <span style="margin: 0 8px;">•</span> 2026-12-09</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="空間情報公司Vantor提供的一張中國試驗三十三號衛星的圖片。" height="591" src="https://static01.nyt.com/images/2026/12/08/multimedia/c09dc-china-weapon-span/c09dc-china-weapon-span-master1050.jpg" width="1050"/><figcaption><span>空間情報公司Vantor提供的一張中國試驗三十三號衛星的圖片。</span> <cite></cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">New images of a Chinese space satellite used in a ballistic missile intercept test reveal the unusual shape and capabilities of the spacecraft, but also highlight how little is known about it, raising questions about Beijing’s goals.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">用於彈道導彈攔截試驗的一顆中國太空衛星的新圖像揭示了該航天器不同尋常的外形和能力，但也凸顯出外界對其知之甚少，從而引發了對北京戰略意圖的疑問。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">A sequence of images released on Tuesday by a spatial intelligence company show the satellite, Shiyan-33, in motion. It has thrusters that allow it to maneuver and is triangular, unlike most satellites.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">一家空間情報公司週二發布的一組圖像展示了「試驗三十三號」衛星在太空中的運行狀態。這顆衛星配備了能夠使其進行機動的推進器，與大多數衛星不同，它呈三角形。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The Chinese used the satellite to intercept a ballistic missile fired from the ground in October, U.S. officials confirmed on Saturday.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">美國官員週六證實，中國今年10月曾利用這顆衛星攔截了一枚從地面發射的彈道導彈。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The satellite and its intercept test are at the center of a growing debate over space weapons and China’s advances in space technology.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">圍繞太空武器及中國太空技術進展的爭論日益激烈，這顆衛星及其實施的攔截試驗成為爭論的焦點。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/china_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">A U.S. Defense Intelligence Agency report released in October warned about China’s growing space program. China, according to the report, aims to shape international rules governing space operations and intends to develop more weapons to use against satellites and “disrupt, damage and destroy other nations’ space capabilities.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">美國國防情報局10月發布的一份報告對中國不斷發展的太空計劃發出了警告。報告稱，中國旨在塑造規範太空活動的國際規則，並打算研製更多用於對付衛星的武器，以「干擾、破壞和摧毀其他國家的太空能力」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Adm. Samuel J. Paparo Jr., the head of U.S. Pacific Command, said China attempted to hide the test with a surface launch.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">美國太平洋司令部司令塞繆爾·帕帕羅上將說，中國試圖利用一次地面發射來掩蓋這次試驗。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“It was an attempt to obscure it,” he said over the weekend at the Reagan National Defense Forum, an annual security gathering in Simi Valley, Calif. “But the veil on space-based weapons has been removed.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「這是試圖掩人耳目，」他週末在加利福尼亞州西米谷舉行的年度安全會議雷根國防論壇上說。「但天基武器的面紗已經揭開。」</div></div></div><figure class="article-inline-photo"><div class="img-box"><img alt="Vantor公司8月拍攝的一系列圖像展示了中國試驗三十三號衛星的運動狀態。" data-src="https://static01.nyt.com/images/2026/12/08/us/sat-vantor-gif/sat-vantor-gif-master1050-v2.png" src="https://static01.nyt.com/images/2026/12/08/us/sat-vantor-gif/sat-vantor-gif-master1050-v2.png"/></div><figcaption><span>Vantor公司8月拍攝的一系列圖像展示了中國試驗三十三號衛星的運動狀態。</span> <cite></cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China has vastly expanded its investments in space, building not only new weapons but also better sensors to track the movement of the U.S. military on the ground.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國已大幅增加在太空領域的投入，不僅研製新型武器，還開發性能更好的傳感器，以追蹤美軍在地面的動向。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China has more than 500 intelligence and reconnaissance satellites, according to the Defense Intelligence Agency. And the country’s deployments are growing faster than America’s, experts say.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">據美國國防情報局稱，中國擁有500多顆情報和偵察衛星。專家表示，中國衛星部署的增長速度快於美國。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">While the United States has long dominated space, giving its military forces an advantage, China is rapidly catching up, as the missile interception test showed.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">美國長期以來在太空領域佔據主導地位，使其軍事力量擁有優勢，但正如這次導彈攔截試驗所顯示的那樣，中國正在迅速追趕。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“The high ground now is space,” said Dan Smoot, the chief executive of Vantor, the company that released the new images. “If you don’t own the space domain, it’s a competitive advantage for the other countries.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「如今，太空就是戰略制高點，」公布這些新圖像的Vantor公司首席執行官丹·斯穆特說。「如果你不能掌控太空領域，其他國家就會因此獲得競爭優勢。」</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/china_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Most of the satellites China has launched are for observation or communication purposes. But the country is developing space weaponry alongside that expansion.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國發射的大多數衛星用於觀測或通信，但在擴大衛星部署規模的同時，中國也在研製太空武器。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“The Chinese are trying to do two things — they are trying to put a bunch of assets in space, but they are also trying to protect their assets and take out ours,” said Will Cocos, an executive vice president at Vantor who oversees the company’s business with the U.S. government. “So there is going to be a game of who has enough assets they can protect to have persistent awareness of what is going on below.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「中國人正在努力做兩件事——他們試圖在太空部署大量資產，同時也試圖保護自己的資產，並摧毀我們的資產，」負責Vantor公司美國政府業務的執行副總裁威爾·科科斯說。「所以接下來將是一場博弈：看誰擁有足夠多、且能保護得了的資產，從而持續掌握地面上發生的一切。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The images of Shiyan-33 were made public alongside a new product from Vantor, called Space Sentry, that allows commercial users and governments allied with the United States to monitor satellites and other objects in space. The technology will enable users to track satellites over time, both their own and possible hostile craft that could pose a threat.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「試驗三十三號」衛星的圖像與Vantor公司一款名為太空哨兵(Space Sentry)的新產品同時發布。商業用戶和美國盟國政府可以用它來監測衛星和太空中的其他物體。這項技術能讓用戶長期追蹤衛星，既包括自己的衛星，也包括可能構成威脅的敵對航天器。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">When engineers at Vantor first spotted the Shiyan-33 on Aug. 23 they knew it was unusual because of its shape and thrusters. The images also revealed what appears to be ribs on the side, whose purpose is still unknown, officials at Vantor said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">Vantor的工程師8月23日首次發現「試驗三十三號」衛星時，他們從外形和推進器就知道它不尋常。該公司有關人員表示，圖像還顯示，衛星側面似乎有一些肋狀結構，其用途目前仍不清楚。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The company captured a second set of pictures on Nov. 10, after the intercept test in October.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在10月的攔截試驗之後，該公司於11月10日拍攝了第二組圖像。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“We have 34 images of this thing from different angles,” Mr. Cocos said. “You can start to get a pattern of life.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我們有這個東西從不同角度拍攝的34張圖像，」科科斯說。「你可以開始摸清它的活動規律。」</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/china_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">It is unclear how the satellite fired a projectile at the missile that was intercepted in the test.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">目前尚不清楚這顆衛星是如何向試驗中被攔截的導彈發射彈射物的。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The news of the Chinese test, and other images from Vantor about the Shiyan-33, was first reported by Reuters.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"> 路透社最先報導了有關中國此次試驗的消息，以及Vantor公司提供的「試驗三十三號」衛星的其他圖像。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The company also released new pictures of a Chinese space plane that has been used to deploy other Chinese satellites. The pictures released Tuesday include the first imagery looking inside the spacecraft’s payload bay.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">該公司還公布了一架中國空天飛機的新圖像。這架空天飛機曾被用於部署中國的其他衛星。週二公布的圖像中，首次有了能夠看到該航天器有效載荷艙內部的影像。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Vantor, formerly known as Maxar, has a network of satellites that provide high-resolution commercial imagery of the surface of the Earth. But the company has also developed ways to use its satellites to monitor other objects in space.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">Vantor原名Maxar，擁有一個能夠提供地球表面高分辨率商業影像的衛星網路。但該公司也開發了利用其衛星監測太空中其他物體的方法。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">By monitoring other satellites the company can analyze what they are doing.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">通過監測其他衛星，該公司可以分析它們在做什麼。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Using the Space Sentry software, Vantor has been able to compare pictures of the Chinese space plane taken in 2024 with pictures taken this year.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">使用太空哨兵軟體，Vantor得以將2024年拍攝的中國空天飛機照片與今年拍攝的照片進行比對。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid4","adv":""}' id="medium-rectangle-ad-3"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/china_4__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Comparing the pictures allowed the company to determine the Chinese government had used the spacecraft to deploy small satellites, revealing additional capabilities of the space plane and providing insight into how Beijing was using it.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">通過照片比較，該公司判定中國政府曾使用該航天器部署小型衛星，從而揭示了該空天飛機的額外能力，也讓外界進一步了解北京如何使用這架航天器。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><span><p class="cn-p">Julian E. Barnes為《紐約時報》報導美國情報機構和國際安全事務。他撰寫安全相關議題已有20餘年。</p><div class="" data-poster=""></div></span></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/china/20261209/china-attack-satellite-space/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>紐約襲擊事件令亞裔憤怒 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">紐約襲擊事件令亞裔憤怒</h1>
+    <h2 class="en-headline">Subway Attack Stirs a Familiar Dread Among Asian American New Yorkers</h2>
+    <div class="meta-line">EMMA G. FITZSIMMONS <span style="margin: 0 8px;">•</span> 2026-12-09</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="上個月底，42歲的廚師梁傑財在布魯克林的一處地鐵站台遭毆打致死，此事讓紐約的一些亞裔美國人感到不安。" height="700" src="https://static01.nyt.com/images/2026/12/08/multimedia/08met-asian-fear-pzmv/08met-asian-fear-pzmv-master1050.jpg" width="1050"/><figcaption><span>上個月底，42歲的廚師梁傑財在布魯克林的一處地鐵站台遭毆打致死，此事讓紐約的一些亞裔美國人感到不安。</span> <cite>Ryan Murphy/Reuters</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The video of Liang Jiecai lying motionless on a subway platform last month, as two youths repeatedly punched and kicked him in the head, has rattled New Yorkers and pierced their sense of safety.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">上個月，一段影片顯示梁傑財（音）躺在紐約地鐵站台上，兩名少年反覆踢打他的頭部。這一幕震撼了紐約人，動搖了他們的安全感。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">For some Asian American New Yorkers, it also has stirred a familiar sense of dread. Mr. Liang, who was put on life support and died on Friday, was a Chinese immigrant on his way home from work, and the fatal beating seemed sudden and vicious.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">對一些亞裔紐約人來說，這也激起了他們熟悉的一種恐懼感。梁傑財是一名華人移民，當時正在下班回家路上，這場致命的毆打顯得突然而殘忍。他隨後被接上生命維持系統，於週五去世。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Now some are wondering why the attack on Mr. Liang, who worked as a chef and went by the nickname Jacky, is not being considered a hate crime, particularly after a rise in such crimes against Asians during and after the Covid pandemic.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">如今，一些人開始質疑，為什麼對梁傑財（他是一名廚師，英文名Jacky）的襲擊沒有被視為仇恨犯罪，尤其是在新冠疫情期間及之後針對亞裔的此類犯罪有所增加之後。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“It seemed like the attackers did not consider Jacky to be a fellow human being,” said John Liu, a state senator from Queens who moved to the city from Taiwan as a child. “There’s a nagging and pervasive thought in the community that Asians are attacked because they seem to be defenseless.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「襲擊者似乎沒有把梁傑財當作同類看待，」皇后區州參議員劉醇逸說。他幼年時從台灣移居至此。「社區裡有一種揮之不去的普遍想法：亞裔之所以被攻擊，是因為他們看起來沒有防衛能力。」</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/usa_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Two teenage boys — one 13 and the other 17 — have been charged with second-degree murder. The 13-year-old, who was 12 at the time of the attack, will be tried in family court. A 15-year-old girl has also been charged in family court with assault in connection with the episode.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">兩名少年一個13歲，一個17歲，已被控二級謀殺。其中的13歲男孩在襲擊發生時12歲，將在家庭法院受審。一名15歲女孩也因與該事件有關的襲擊在家庭法院被起訴。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Law enforcement authorities have declined to comment on the youths’ racial backgrounds, but on social media, some New Yorkers and others have described them as Black or Hispanic, based on photos and videos. Prosecutors have said they have not uncovered any evidence suggesting that the youths targeted Mr. Liang, 42, because of his ethnicity.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">執法當局拒絕評論這些年輕人的種族背景，但在社群媒體上，一些紐約人和其他人根據照片和影片稱他們為黑人或拉丁裔。檢察官表示，他們尚未發現任何證據表明這些年輕人是因為42歲的梁傑財的族裔背景而將其作為襲擊目標。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The question of what motivated the attack has consumed many New Yorkers and reignited the fears that gripped Asian American communities during the pandemic when there was a rise in high-profile episodes of violence, fueled in part by discriminatory rhetoric about the virus coming from China.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">襲擊動機的問題讓許多紐約人深思，並重新點燃了疫情期間曾經籠罩亞裔美國人社區的恐懼。當時，備受關注的暴力事件增多，部分原因是關於病毒來自中國的歧視性言論。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Thousands of marchers crossed the Brooklyn Bridge on Saturday to express their grief and outrage over Mr. Liang’s death. Some have said they were disappointed in Mayor Zohran Mamdani’s slow response in commenting on the Nov. 25 attack and for not attending the march with other elected officials.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">週六，數以千計的遊行者穿過布魯克林大橋，表達對梁傑財之死的悲痛和憤怒。一些人說，他們對市長佐赫蘭·馬姆達尼反應緩慢感到失望，他遲遲未就11月25日的襲擊發表評論，也沒有與其他民選官員一起參加遊行。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Mamdani said on Tuesday that the Police Department was deploying an additional 100 officers to the subway system to address safety concerns. Gov. Kathy Hochul also said she was expanding the National Guard’s presence in the subway.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">馬姆達尼週二表示，警察局正在向地鐵系統增派100名警員，以應對安全擔憂。州長凱西·霍楚爾也說，她正在擴大國民警衛隊在地鐵中的部署。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Every New Yorker deserves to ride our subway safely,” Mr. Mamdani said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「每個紐約人都應該能安全乘坐我們的地鐵，」馬姆達尼說。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/usa_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The attack has drawn national and international condemnation and raised questions over how the criminal justice system should handle young offenders. President Trump said on Monday that there “has to be retribution” for the attack.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這起襲擊引發了全國和國際譴責，並提出了刑事司法系統應如何處理年輕罪犯的問題。川普總統週一表示，這起襲擊「必須予以懲處」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Representative Hakeem Jeffries of New York also called for the assault to be investigated as a possible hate crime.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">紐約州眾議員哈基姆·傑弗里斯也呼籲將這次襲擊作為可能的仇恨犯罪進行調查。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">On Tuesday in Sunset Park, a neighborhood in Brooklyn with a significant Asian population, Jin HanJu and Xiao JianXin, a retired couple from China who moved to the city to be near their daughter, said that they were afraid to take the subway.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">週二，在布魯克林亞裔人口眾多的日落公園社區，為離女兒更近而從中國搬到紐約的退休夫婦金涵居（音）和肖建新（音）說，他們害怕坐地鐵。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Perhaps they thought they could pick on him because he was Asian,” said Ms. Jin, 68, a former teacher.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「也許他們覺得，因為他是亞裔，就可以欺負他，」68歲的前教師金涵居說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Her husband, Mr. Xiao, 70, a former manager at a construction company, said he was worried to take the subway.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">她的丈夫肖建新現年70歲，曾任建築公司經理，他說自己害怕坐地鐵。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I always stand close to the wall and stay away from the edge of the platform because I’m afraid someone might push me onto the tracks,” he said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我總是緊貼牆壁站著，遠離站台邊緣，因為我怕有人把我推下軌道，」他說。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/usa_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">There are 1.2 million Asian Americans in New York City, roughly 15 percent of the population. Hate crimes against Asians in the city rose during the pandemic, and have remained high compared with prepandemic figures. There were only three hate crimes against Asians in 2019, according to the police. That figure rose to 134 by 2021.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">紐約市有120萬亞裔美國人，約佔人口的15%。疫情期間，針對亞裔的仇恨犯罪上升，與疫情前數字相比仍居高不下。據警方數據，2019年針對亞裔的仇恨犯罪只有三起。到2021年，這一數字升至134起。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">This year, there have been 25 reported hate crimes against Asians through the end of November, compared with 24 during the same period last year, according to the police.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">據警方數據，今年截至11月底，報告針對亞裔的仇恨犯罪有25起，而去年同期為24起。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Of the 587 total reported hate crimes committed through November, most of them (304) were committed against Jewish New Yorkers. Hate crimes based on sexual orientation were the next most common, with 63.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在截至11月報告的587起仇恨犯罪總數中，大多數（304起）針對紐約市的猶太裔居民。基於性取向的仇恨犯罪次之，為63起。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="梁傑財遭襲後的幾週裡，紐約市民紛紛聚集起來，為他的死亡舉行抗議。" data-src="https://static01.nyt.com/images/2026/12/08/multimedia/08met-asian-fear-05-pqcm/08met-asian-fear-05-pqcm-master1050.jpg" src="https://static01.nyt.com/images/2026/12/08/multimedia/08met-asian-fear-05-pqcm/08met-asian-fear-05-pqcm-master1050.jpg"/></div><figcaption><span>梁傑財遭襲後的幾週裡，紐約市民紛紛聚集起來，為他的死亡舉行抗議。</span> <cite>Kena Betancur/Agence France-Presse — Getty Images</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">New York State defines a hate crime as a crime intentionally committed because of a “belief or perception” regarding a person’s “race, color, national origin, ancestry, gender, gender identity or expression, religion, religious practice, age, disability or sexual orientation.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">紐約州將仇恨犯罪定義為因對一個人的「種族、膚色、國籍、血統、性別、性別認同或表達、宗教、宗教實踐、年齡、殘疾或性取向」的「信念或看法」而故意實施的犯罪。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The attack against Mr. Liang has prompted a debate about what evidence is needed to prove a hate crime.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">對梁傑財的襲擊引發了關於證明仇恨犯罪需要什麼證據的辯論。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Murders and assaults have also risen on the subway this year. Mr. Liang’s death was the 10th killing so far this year, compared with four in 2025.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">今年地鐵上的謀殺和襲擊事件也有所增加。梁傑財之死是今年迄今為止的第10起殺人案，2025年為四起。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid4","adv":""}' id="medium-rectangle-ad-3"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/usa_4__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">A series of high-profile attacks on Asian Americans in recent years has been a factor in the alarm in the community. In 2021, a 65-year-old Filipino woman was brutally assaulted in Times Square. The next year, Michelle Go was shoved to her death on the subway. Mr. Liu, the state senator, also pointed to the deaths of two women in Lower Manhattan: Jin Yu, who was killed in her apartment last month, and Christina Yuna Lee, who was killed in her home in 2022.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">近年來針對亞裔美國人的一系列備受矚目的襲擊事件引發了社區的擔憂。2021年，一名65歲的菲律賓裔女性在時報廣場遭到殘忍毆打。次年，高慧民在地鐵上被推下致死。州參議員劉醇逸還提到下曼哈頓兩名女性的死亡：金玉（音）上個月在公寓被殺，克里斯蒂娜·尤娜·李2022年在家中遇害。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Julie Su, the deputy mayor for economic justice under Mr. Mamdani, visited Mr. Liang’s family with the mayor on the day Mr. Liang died. Ms. Su, whose parents are immigrants from China and Taiwan, said in an interview that many Asian Americans felt more vulnerable now.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">馬姆達尼政府負責經濟正義的副市長蘇維思在梁傑財去世當天與市長一起探望了他的家人。蘇維思的父母分別是中國和台灣移民。她在採訪中說，許多亞裔美國人現在感到更加脆弱。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="馬姆達尼市長手下的副市長蘇維思表示，梁傑財的背景引發了紐約亞裔居民的共鳴。" data-src="https://static01.nyt.com/images/2026/12/08/multimedia/08met-asian-fear-03-bzlv/08met-asian-fear-03-bzlv-master1050.jpg" src="https://static01.nyt.com/images/2026/12/08/multimedia/08met-asian-fear-03-bzlv/08met-asian-fear-03-bzlv-master1050.jpg"/></div><figcaption><span>馬姆達尼市長手下的副市長蘇維思表示，梁傑財的背景引發了紐約亞裔居民的共鳴。</span> <cite>Dave Sanders for The New York Times</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“This tragic killing has resurfaced a deep anxiety among Asian Americans about safety,” Ms. Su said. “The scars around Covid are still very raw. They were just under the surface. I get this very personally. My mom was afraid to leave the house during that time.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「這起悲劇性殺戮再次喚起了亞裔美國人對安全的深切焦慮，」蘇維思說。「新冠的傷疤仍然很新鮮。它們只是藏在表面之下。我個人深有體會。那段時間我媽媽害怕出門。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Ms. Su said that Mr. Liang’s biography resonated with his neighbors.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">蘇維思說，梁傑財的經歷引起了鄰裡的共鳴。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“We all see ourselves in his story — his immigrant journey, the fact that he moved to New York because he had a cousin here, and he was working a low-wage job and coming home exhausted,” she said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我們都能在他的故事中看到自己——他的移民旅程，他因為有一個表親在這裡而搬到紐約，他做著低薪工作，每天疲憊地回家，」她說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Mamdani, whose parents are of Indian descent, making him the city’s first South Asian mayor, did not post about Mr. Liang on social media until last Wednesday, a week after the attack. He posted again on Friday after his death, when he said he had met with Mr. Liang’s family.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">馬姆達尼的父母是印度裔，他是紐約市首位南亞裔市長。直到上週三，即襲擊發生一周後，他才在社群媒體上發布關於梁傑財的消息。週五梁傑財去世後，他又發帖說已與梁傑財家人會面。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Then on Sunday night, he posted that he had spoken to President Trump, who had agreed to grant visas to Mr. Liang’s son and other family members in China.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">然後在週日晚上，他發帖說已與川普總統通話，川普同意向梁傑財在中國的兒子和其他家庭成員發放簽證。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="代表布魯克林日落公園選區的市議員庄文怡表示，她希望地鐵上能增加警力巡邏，包括梁傑財遭到襲擊的D線。" data-src="https://static01.nyt.com/images/2026/12/08/multimedia/08met-asian-fear-02-lwcg/08met-asian-fear-02-lwcg-master1050.jpg" src="https://static01.nyt.com/images/2026/12/08/multimedia/08met-asian-fear-02-lwcg/08met-asian-fear-02-lwcg-master1050.jpg"/></div><figcaption><span>代表布魯克林日落公園選區的市議員庄文怡表示，她希望地鐵上能增加警力巡邏，包括梁傑財遭到襲擊的D線。</span> <cite>Kena Betancur/Agence France-Presse — Getty Images</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Some have called on Mr. Mamdani to do more to keep Asian Americans safe. Susan Zhuang, a City Council member who is from China and represents Sunset Park, said she spoke to the mayor on Saturday after the march, and that he offered to help her community.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">一些人呼籲馬姆達尼採取更多措施保護亞裔美國人的安全。來自中國、代表日落公園的市議員庄文怡說，她在遊行後的週六與市長進行了交談，市長表示願意為她的社區提供幫助。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Ms. Zhuang said she wanted to see more police patrols on subways, streets and parks, particularly on the D line in Sunset Park, and called for a full investigation into the attack, including whether it was a hate crime.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">庄文怡說，她希望在地鐵、街道和公園看到更多警察巡邏，尤其是日落公園的D線，並呼籲全面調查這起襲擊，包括查明是否屬於仇恨犯罪。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid5","adv":""}' id="medium-rectangle-ad-4"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/usa_5__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“My neighbors are afraid,” she said, adding: “Workers coming home from late shifts ask if they will be next.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我的鄰居們很害怕，」她說，並稱：「上晚班回家的人都在問，下一個會不會輪到自己。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">On Tuesday, Ms. Zhuang said she appreciated having additional officers on the system, but she wanted to see more permanent solutions.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">週二，庄文怡說，她感謝在地鐵系統增派警員，但她希望看到更永久的解決方案。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Our families should not have to endure another tragedy,” she said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我們的家庭不應該再經歷另一場悲劇，」她說。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><div class="css-53u6y8" data-poster=""><p class="cn-p">Maria Cramer和Yi Liu對本文有報導貢獻。</p><p class="cn-p">Emma G. Fitzsimmons是《紐約時報》公共政策記者，報導紐約市新聞。</p></div></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/usa/20261209/subway-attack-fear-asian-americans/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>
