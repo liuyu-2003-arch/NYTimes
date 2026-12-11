@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英偉達醜聞攪動國際局勢 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">英偉達醜聞攪動國際局勢</h1>
+    <h2 class="en-headline">Nvidia Saga Is a ‘Game Changer’ for Europe’s Ties to the U.S. and China</h2>
+    <div class="meta-line">PATRICIA COHEN <span style="margin: 0 8px;">•</span> 2026-12-11</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="隨著英偉達間諜醜聞加劇各方的猜疑，歐洲正在重新調整與北京和華盛頓的關係。" height="701" src="https://static01.nyt.com/images/2026/12/09/multimedia/09Biz-Nvidia-Europe-04-fmtp/09Biz-Nvidia-Europe-04-fmtp-master1050.jpg" width="1050"/><figcaption><span>隨著英偉達間諜醜聞加劇各方的猜疑，歐洲正在重新調整與北京和華盛頓的關係。</span> <cite>Stephanie Lecocq/Reuters</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Europe has for years been caught in the middle of the fierce rivalry between the United States and China for economic and technological supremacy.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">多年來，歐洲一直夾在美中爭奪經濟與技術霸權的激烈競爭中間。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Now, as the Nvidia spy scandal has intensified suspicions on all sides, Europe is recalibrating its relationship with both Beijing and Washington.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">現在，隨著英偉達間諜醜聞加劇了各方的猜疑，歐洲正在重新調整與北京和華盛頓的關係。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The continent’s fortunes are inextricably bound with both superpowers, leaving Europe to balance conflicts between its own economic and national security interests.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">歐洲的命運與兩個超級大國密不可分，這使得歐洲不得不在自身經濟利益與國家安全利益的衝突中尋求平衡。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Last week, for example, as the Nvidia scandal lit up Capitol Hill, European leaders pushed back on Washington’s efforts to constrain key European technology exports to China. And this week, the European Union introduced a package of measures aimed at constraining China.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">例如，上週，就在英偉達醜聞在美國國會引發軒然大波之際，歐洲領導人抵制了華盛頓限制歐洲關鍵技術對華出口的努力。而本週，歐盟又推出了一攬子旨在制約中國的措施。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“This really is a momentous time,” said Rebecca Arcesati, a project director at the European Union Institute for Security Studies. “The Nvidia moment is game changer,” she added.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「這確實是一個意義重大的時刻，」歐盟安全研究所項目主任麗貝卡·阿爾切薩蒂說。「英偉達事件改變了遊戲規則，」她補充道。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In recent weeks, evidence has mounted that some of Nvidia’s most advanced chips — crown jewels of American technology — have ended up in China despite U.S. regulations.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">最近幾週，越來越多的證據表明，儘管美國出台了監管規定，英偉達部分最先進的晶片——美國技術皇冠上的明珠——最終還是流入了中國。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Meanwhile, U.S. lawmakers are moving to restrict a wide range of semiconductor exports to China. A primary target is the Dutch tech powerhouse ASML, which produces unique lithography machines — crown jewels of European technology — that are crucial for creating advanced chips.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">與此同時，美國議員正著手限制多種半導體產品出口中國。荷蘭科技巨頭阿斯麥是主要目標之一。該公司生產的獨一無二的光刻機——歐洲技術皇冠上的明珠——對先進晶片的製造至關重要。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The Nvidia saga and its continuing revelations about lax regulation and national security “sends a message to Europeans that the U.S. hasn’t been effectively controlling those flows of advanced chips to China,” Ms. Arcesati said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">阿爾切薩蒂說，英偉達事件以及不斷曝光的有關監管不力和國家安全問題的信息「向歐洲人傳遞了一個信號，即美國並未有效控制這些先進晶片流向中國」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Europe resists Washington’s pressure campaign.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><b>歐洲抵制華盛頓的施壓行動</b></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The Dutch government acceded to pressure in 2019 during President Trump’s first term to stop ASML from selling its most advanced chip-making equipment to the Chinese.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">2019年川普第一任期時，荷蘭政府迫於壓力，停止阿斯麥向中國出售其最先進的晶片製造設備。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But now in Mr. Trump’s second term, a cooperative approach has been replaced by a coercive one.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但如今，在川普的第二個任期內，合作方式已被強制施壓的方式所取代。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Trump initiated a bitter trade war last year and imposed stiff tariffs on Europe. Last month, he proposed a new roster of tariffs, despite an agreement with the 27-member European Union.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">川普去年發動了一場激烈的貿易戰，對歐洲徵收高額關稅。儘管已與有27個成員國組成的歐盟達成了協議，他上個月又提出了一系列新的關稅措施。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="荷蘭費爾德霍芬阿斯麥園區內的一棟建築。美國議員正著手限制多種半導體產品出口中國，荷蘭科技巨頭阿斯麥是主要目標之一。
+
+" data-src="https://static01.nyt.com/images/2026/12/09/multimedia/09Biz-Nvidia-Europe-05-wblf/09Biz-Nvidia-Europe-05-wblf-master1050.jpg" src="https://static01.nyt.com/images/2026/12/09/multimedia/09Biz-Nvidia-Europe-05-wblf/09Biz-Nvidia-Europe-05-wblf-master1050.jpg"/></div><figcaption><span>荷蘭費爾德霍芬阿斯麥園區內的一棟建築。美國議員正著手限制多種半導體產品出口中國，荷蘭科技巨頭阿斯麥是主要目標之一。 </span><cite>Peter Dejong/Associated Press</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Trump has repeatedly threatened to take over Greenland, “whether they like it or not,” he said, galvanizing European leaders.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">川普一再威脅要接管格陵蘭島，用他的話說就是「不管他們喜歡不喜歡」，這促使歐洲領導人採取應對行動。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In October, Ukraine’s access to the American Starshield satellite system, which European allies pay for, was disrupted. This hampered Kyiv’s ability to defend against Russian drone attacks, amplifying the region’s concerns about dependence on American technology.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">10月，烏克蘭使用的美國「星盾」衛星系統——由歐洲盟友付費——接入中斷。這削弱了基輔防禦俄羅斯無人機襲擊的能力，加劇了歐洲對依賴美國技術的擔憂。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">For the Netherlands, in particular, the Trump administration’s recent decision to impose sanctions on the International Criminal Court, located at The Hague, has been unnerving. The restrictions are disrupting the court’s access to essential banking, insurance and technology services.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">尤其令荷蘭感到不安的是，川普政府最近決定對設在海牙的國際刑事法院實施制裁。這些限制措施擾亂了該法院獲取基本的銀行、保險和技術服務的能力。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Washington’s efforts have rattled chief executives from the biggest Dutch banks and companies, said Edward Fishman, director of the geoeconomics center at the Council on Foreign Relations.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">美國外交關係委員會地緣經濟中心主任愛德華·菲什曼說，華盛頓的行動讓荷蘭最大銀行和企業的首席執行官們感到不安。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">For many Europeans, the action has brought the realization that “any dependency we have on the United States could eventually be weaponized against us,” Mr. Fishman said. “That’s the lesson — whether it’s satellites, cloud services, lasers that go into chip making machines or the financial system.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">菲什曼說，對許多歐洲人而言，這一行動讓他們意識到，「我們對美國的任何依賴，最終都有可能被美國當作對付我們的武器」。「這就是我們得到的教訓——無論是衛星、雲服務、晶片製造設備所使用的雷射器，還是金融體系。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">For the most part, the United States and China have dominated the world economy’s crucial choke points, like the financial system or rare earth metals.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在很大程度上，美中主導著世界經濟的關鍵命脈，如金融系統或稀土金屬。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Europe, by contrast, has generally been lampooned for being more proficient in regulation than innovation. But ASML is a notable exception. It dominates the global market for its technology. Without the bus-size lithography machines, which are crucial for producing advanced chips, Nvidia and other chipmakers cannot operate.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">相比之下，歐洲通常被人嘲諷擅長監管多於擅長創新。但阿斯麥是一個顯著的例外。它在全球光刻設備市場佔據主導地位。沒有那些巴士大小的光刻機——對生產先進晶片至關重要——英偉達和其他晶片製造商就無法運作。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In regard to Washington, Europe’s increased military spending and Ukraine’s successes on the battlefield have also increased the bloc’s leverage.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在與華盛頓打交道時，歐洲軍費開支的增加以及烏克蘭在戰場上取得的戰果也讓歐盟擁有了更多籌碼。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“The feeling of dependency and therefore deference to the United States on these issues or in general is a lot less today than it was just a year or two ago,” said Jacob Funk Kirkegaard, a senior fellow at the Bruegel, an independent economic think tank in Brussels.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">總部位於布魯塞爾的獨立經濟智庫布魯蓋爾研究所高級研究員雅各布·芬克·柯克高說：「無論是在這些問題上，還是總體而言，如今歐洲對美國的依賴感，以及由此產生的對美國的順從程度，都比一兩年前低得多。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China is squeezing Europe from a different source.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><b>中國則從另一個方面向歐洲施壓</b></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">All the same, Europe’s auto industry, an economic backbone, is being threatened by China’s manufacturing juggernaut. U.S. tariffs on China have exacerbated the problem, by redirecting more of Chinese exports to Europe.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">儘管如此，作為經濟支柱的歐洲汽車工業正受到中國強大製造業的衝擊。美國對華關稅加劇了這個問題，因為更多中國出口被轉向歐洲。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">European governments have accused China of unfair trade practices including the use of state subsidies and undervaluing its currency, making it impossible for their own companies to compete.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">歐洲各國政府指責中國採取不公平貿易做法，包括提供國家補貼和壓低人民幣幣值，導致歐洲本土企業根本無法與之競爭。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The European Union imposed tariffs as high as 45 percent on Chinese electric cars in 2024. Chinese manufacturers responded by focusing their exports on hybrid electric-gasoline cars, which have gobbled up a growing share of European car sales.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">2024年，歐盟對中國電動車徵收了最高達45%的關稅。作為回應，中國製造商將出口重點轉向油電混合動力汽車，這類汽車在歐洲汽車銷量中所佔的份額不斷擴大。 </div></div></div><figure class="article-inline-photo"><div class="img-box"><img alt="羅馬街頭車流中的一輛零跑T03電動汽車。美國對華徵收的關稅使更多中國出口商品轉向歐洲。" data-src="https://static01.nyt.com/images/2026/12/09/multimedia/09Biz-Nvidia-Europe-06-jzfh/09Biz-Nvidia-Europe-05-jzfh-jumbo.jpg" src="https://static01.nyt.com/images/2026/12/09/multimedia/09Biz-Nvidia-Europe-06-jzfh/09Biz-Nvidia-Europe-05-jzfh-jumbo.jpg"/></div><figcaption><span>羅馬街頭車流中的一輛零跑T03電動汽車。美國對華徵收的關稅使更多中國出口商品轉向歐洲。</span> <cite>Emanuele Camerini for The New York Times</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">An agreement in October averted a possible trade war. But China’s success in the European market has already been responsible for the loss of tens of thousands of jobs. And last month, Mercedes-Benz announced it would no longer invest in Germany.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">今年10月達成的一項協議避免了一場可能爆發的貿易戰。但中國在歐洲市場的成功已經導致數以萬計的工作崗位流失。上個月，梅賽德斯-奔馳宣布將不再在德國進行投資。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The bloc’s trade deficit with China, which hit 360 billion euros ($391 billion) last year, is expected to grow to €400 billion ($434 billion) this year.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">去年，歐盟對華貿易逆差達到3600億歐元（3910億美元），預計今年將擴大至4000億歐元（4340億美元）。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid4","adv":""}' id="medium-rectangle-ad-3"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_4__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China has also used its position as the dominant supplier of rare earth minerals and fertilizers as leverage to pressure Europe on trade disputes.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國還利用其作為稀土礦物和化肥主要供應國的地位，在貿易爭端中對歐洲施壓。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">On Wednesday, European Union officials proposed tougher trade policies, primarily aimed at China, that would try to reduce reliance on exports in crucial sectors.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">週三，歐盟官員提出了主要針對中國的更為強硬的貿易政策，試圖降低關鍵行業對中國出口商品的依賴。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The hardened stance on China came a week after the European Union rebuffed U.S. demands. “Controls between allies must be agreed, not imposed,” Maros Sefcovic, the bloc’s trade chief, said after a meeting of trade ministers in Brussels. ASML, in a statement on Wednesday, said it was “concerned about the potential unintended consequences” of the proposed U.S. export controls.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">就在歐盟對華立場趨於強硬的一週前，歐盟拒絕了美國的要求。「盟友之間的管制措施必須通過協商一致，而不是單方面強加，」歐盟貿易事務負責人馬羅什·謝夫喬維奇在布魯塞爾舉行的貿易部長會議結束後說。阿斯麥週三在一份聲明中表示，對美國擬議出口管制措施「可能產生的意外後果感到擔憂」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">How such U.S.-mandated controls would play out even if they were to become law is uncertain. It is unclear whether Dutch and other European governments would adhere to them, Mr. Fishman of the Council on Foreign Relations said, or whether the Trump administration would enforce them.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">即使美國要求實施的這些管制措施最終成為法律，其實際執行情況也仍難以預料。美國外交關係委員會的菲什曼說，目前尚不清楚荷蘭及其他歐洲國家政府是否會遵守這些規定，也不清楚川普政府是否會強制執行。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Regardless of what Washington does, though, European governments still have to decide whether to assist or hamper China’s technological advancement.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">不過，無論華盛頓採取什麼行動，歐洲各國政府仍然必須決定，是助力還是阻礙中國的技術進步。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">At the moment, the European Union is more “focused on economic security risks rather than national security risks,” said Ms. Arcesati at the E.U.’s Institute for Security Studies.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">歐盟安全研究所的阿爾切薩蒂說，目前，歐盟更加「關注經濟安全風險，而非國家安全風險」。 </div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid5","adv":""}' id="medium-rectangle-ad-4"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_5__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Political leaders have been torn between limiting exports and trade and seizing business opportunities. Most have prioritized fixing the trade imbalance and keeping domestic companies competitive, she said. So they are reluctant to impose too many restrictions on sales to China.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">歐洲各國領導人一直在限制中國的出口和貿易與抓住商業機遇之間左右為難。她說，大多數領導人優先考慮的是糾正貿易失衡和維持本土企業的競爭力。因此，他們不願對華銷售施加過多限制。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The Nvidia scandal has pushed the issue of China’s access to game-changing A.I. technology to center stage.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">英偉達醜聞已將中國獲取具有變革性意義的人工智慧技術的問題推到了風口浪尖。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“That means that European governments will have to probably face some tough decisions sooner rather than later,” Ms. Arcesati said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「這意味著，歐洲各國政府恐怕不得不比原先預想的更早面對一些艱難的抉擇，」阿爾切薩蒂說。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><span><p class="cn-p">Patricia Cohen常駐倫敦，撰寫與全球經濟有關的新聞。</p><div class="" data-poster=""></div></span></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/business/20261211/nvidia-europe-asml-us/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>

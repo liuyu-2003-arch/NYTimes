@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>巴菲特的開放式婚姻 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">巴菲特的開放式婚姻</h1>
+    <h2 class="en-headline">Long Before ‘Throuples’ and Open Marriage Hit the Mainstream, Warren Buffett Did His Thing</h2>
+    <div class="meta-line">JACOB BERNSTEIN <span style="margin: 0 8px;">•</span> 2026-12-11</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="沃倫·巴菲特與第二任妻子阿斯特麗德·門克斯在2014年的太陽谷會議上。在巴菲特與第一任妻子蘇西（她於2004年去世）婚姻存續期間，門克斯與巴菲特便保持著長期的開放式關係。" height="700" src="https://static01.nyt.com/images/2026/12/02/multimedia/ST-BUFFETT-OPEN-MARRIAGE-fbpm/ST-BUFFETT-OPEN-MARRIAGE-fbpm-master1050.jpg" width="1050"/><figcaption><span>沃倫·巴菲特與第二任妻子阿斯特麗德·門克斯在2014年的太陽谷會議上。在巴菲特與第一任妻子蘇西（她於2004年去世）婚姻存續期間，門克斯與巴菲特便保持著長期的開放式關係。</span> <cite>Scott Olson/Getty Images</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In 1999, Warren Buffett went to Sun Valley with his wife of 47 years, Susie Buffett, and two of their three children. There, he gave a speech about his belief that the runaway tech boom was about to get tripped up, thanks to sky-high valuations of utterly unprofitable companies.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">1999年，沃倫·巴菲特與結婚47年的妻子蘇西·巴菲特以及三個孩子中的兩個一同前往太陽谷。在那裡，他發表演講，表達了自己的看法：由於一些毫無盈利能力的公司估值高得離譜，失控的科技熱潮即將遭遇挫折。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">He was investing in real things, he said, like NetJets.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">他說，自己投資的是實實在在的東西，比如NetJets。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I thought about giving each of you a quarter share of a Gulfstream IV,” he joked. “But when I went to the airport, I realized that’d be a step down for most of you.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我曾考慮給你們每人四分之一架灣流IV的份額，」他開玩笑說。「但當我去了機場後，才意識到這對你們中的大多數人來說，反而是降級了。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">So, as Alice Schroeder recounted the scene in “The Snowball,” her 2008 biography of Buffett, he said he was giving each of them a jeweler’s loupe instead. He said they should use it to look at one another’s wives’ rings — the third wives’ especially.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">於是，正如愛麗絲·施羅德在2008年出版的巴菲特傳記《雪球》(The Snowball)中敘述的那樣，他說自己改送每人一個珠寶商用的放大鏡。他說，他們應該用它來看看彼此妻子的戒指——尤其是第三任妻子的戒指。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="1997年伯克希爾·哈撒韋股東大會上，沃倫·巴菲特與妻子蘇西（右）及女兒蘇珊合影。" data-src="https://static01.nyt.com/images/2026/12/02/multimedia/ST-BUFFETT-OPEN-MARRIAGE-gvql/ST-BUFFETT-OPEN-MARRIAGE-gvql-master1050.jpg" src="https://static01.nyt.com/images/2026/12/02/multimedia/ST-BUFFETT-OPEN-MARRIAGE-gvql/ST-BUFFETT-OPEN-MARRIAGE-gvql-master1050.jpg"/></div><figcaption><span>1997年伯克希爾·哈撒韋股東大會上，沃倫·巴菲特與妻子蘇西（右）及女兒蘇珊合影。</span> <cite>Jeff Taylor/Reuters</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">One could be forgiven for not imagining the “Oracle of Omaha,” who died Tuesday at 96, as a serious ladies’ man. He walked with a “lurching, awkward gait” and had the body of a man who “spent decades reading books and newspapers rather than playing sports or working outdoors,” as Schroeder described him.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">人們很難將上週二去世、享年96歲的「奧馬哈先知」想像成一位不折不扣的風流人物，這也情有可原。施羅德描述，他走路「蹣跚而笨拙」，身體是那種「幾十年來讀書看報，而不是運動或在戶外工作」的人的樣子。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But as he spoke in Sun Valley, there was someone else waiting for him back home in Nebraska: Astrid Menks, a former waitress who had been living with him for more than two decades. During that period, according to Schroeder, he also had a close business and personal relationship with Katharine Graham, publisher of The Washington Post, one of the entities he invested in.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但當他在太陽谷演講時，內布拉斯加州的家中還有另一個人在等他：阿斯特麗德·門克斯，一名前女服務員，已與他同居20多年。根據施羅德的記述，那段時間裡，他還與《華盛頓郵報》出版人凱瑟琳·格雷厄姆有著密切的商業和個人關係，而《華盛頓郵報》正是他投資的對象之一。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/style_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Buffett’s penchant for solid but unloved insurance companies and soft-drink manufacturers arguably made him the stock market’s most reliable hedge against the future, but he was also something of a trailblazer in matters of romance.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">巴菲特偏愛穩健但不受待見的保險公司和軟飲料製造商，這或許使他成為股市中最可靠的未來對沖工具，但他在感情事務上也堪稱開拓者。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Indeed, long before polyamory and throuples became part of the national parlance, it turned out Buffett could have been seen as their most unassuming proponent. And as his obituaries filed in on Wednesday, one of the things that stuck out the most was the unconventional arrangement that existed among Warren, Susie and Astrid.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">事實上，早在「多伴侶關係」和「三人行」成為全國流行語之前，巴菲特就早已被視為這些關係最不張揚的倡導者。上週三他的訃告陸續發布時，最引人注目的一點就是沃倫、蘇西和阿斯特麗德之間那種非傳統的關係。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">According to “The Snowball,” Warren met Susie Thompson while she was attending Northwestern University, where her roommate happened to be his younger sister, Bertie.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">根據《雪球》，沃倫是在蘇西·湯普森就讀西北大學時認識她的，當時她的室友恰好是沃倫的妹妹伯蒂。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Not long after, in 1952, Warren and Susie were married. She was 19. He was 21.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">不久後，1952年，沃倫和蘇西結婚。當時她19歲，他21歲。</div></div></div><figure class="article-inline-photo"><div class="img-box"><img alt="1956年，沃倫和蘇珊·巴菲特在家中與子女蘇珊和霍華德合影。" data-src="https://static01.nyt.com/images/2026/12/01/multimedia/ST-BUFFETT-OPEN-MARRIAGE/01obit_buffett_warren-vjfq-jumbo.jpg" src="https://static01.nyt.com/images/2026/12/01/multimedia/ST-BUFFETT-OPEN-MARRIAGE/01obit_buffett_warren-vjfq-jumbo.jpg"/></div><figcaption><span>1956年，沃倫和蘇珊·巴菲特在家中與子女蘇珊和霍華德合影。</span> <cite>Omaha World-Herald, via Getty Images</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In addition to taking on the primary responsibility of raising their three children, she became a board member at Berkshire Hathaway and was good at the public facets of being his wife. But she had unfulfilled ambitions of her own.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">除了承擔撫養三個孩子的主要責任外，她還成為伯克希爾·哈撒韋的董事會成員，並擅長履行作為他妻子的公共職責。但她也有自己未實現的抱負。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">One of them was to be a singer. She began doing cabaret appearances at local clubs, including some in Omaha’s Old Market, where she got to know a waitress named Astrid Menks.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">其中之一是當歌手。她開始在本地俱樂部表演卡巴萊，包括奧馬哈老市場的一些俱樂部，並在那裡結識了一位名叫阿斯特麗德·門克斯的女服務員。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In 1977, soon after their youngest child graduated from high school, Susie left Omaha for an apartment in San Francisco. She wasn’t looking for a conventional divorce, but the relationship had changed. As she characterized what came next, according to Schroeder, she frequently sent women to check in on Warren.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">1977年，他們最小的孩子高中畢業後不久，蘇西離開奧馬哈，搬進了舊金山的一套公寓。她並不尋求傳統意義上的離婚，但這段關係已經改變。據施羅德所述，蘇西曾這樣描述後續發生的事：她經常派女性去探望沃倫。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">One of those women was Menks.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">其中一位就是門克斯。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Menks was born in Latvia in 1946 and emigrated to the United States with her parents when she was 5. She lived with her parents and four siblings in rural Nebraska before the family moved to Omaha. She attended college in Nebraska but left early, reportedly because of financial difficulties. Eventually, she became a hostess and a waitress.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">門克斯於1946年出生於拉脫維亞，五歲時隨父母移民美國。她和父母及四個兄弟姐妹住在內布拉斯加州鄉下，後來全家搬到奧馬哈。她在內布拉斯加州上大學，但據稱因經濟困難提前退學。最終，她成為領位員和服務員。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/style_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The “unusual triangular arrangement” was one Susie Buffett “approved of and in fact had arranged,” according to Schroeder.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">根據施羅德的記述，這種「不同尋常的三角安排」是蘇西·巴菲特「認可的，事實上也是她安排的」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In a 2006 interview with The Times on the occasion of her father’s second marriage, Susie Buffett, the Buffetts’ daughter, spoke about their connection: “Astrid and my mother were very close — really loved each other,” she said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">2006年，在父親第二次結婚之際，巴菲特的女兒蘇西·巴菲特在接受《紐約時報》採訪時，談到了她們之間的聯繫：「阿斯特麗德和我母親非常親密——她們真的很愛彼此，」她說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Within a year of meeting Buffett, Menks had moved into his house and had largely taken on the role of domestic caretaker, making him a burger or a pork chop, fetching him Coca-Colas and running out to the nearby market to get the first edition of the next day’s newspaper.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">認識巴菲特不到一年，門克斯就搬進了他的房子，並在很大程度上承擔了家庭照料者的角色：給他做漢堡或豬排，給他拿可口可樂，跑到附近市場買第二天的第一份報紙。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">All the while, Susie kept up appearances at Berkshire events.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">與此同時，蘇西仍在伯克希爾的各類活動中維持著體面形象。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Buffett’s annual trip to the Sun Valley conference continued to be time spent with Susie and their children, as well as friends like Barry Diller, Diane von Furstenberg, Bill and Melinda Gates and Katharine Graham.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">巴菲特每年前往太陽谷的行程仍然是和蘇西及孩子們一起度過的，還與巴里·迪勒、黛安·馮芙絲汀寶、比爾和梅琳達·蓋茲以及凱瑟琳·格雷厄姆等朋友們共聚。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Then there was Graham, who was the other other woman in his life.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">然後是格雷厄姆，他生命中的另一個「另一個女人」。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="巴菲特與《華盛頓郵報》出版人凱瑟琳·格雷厄姆長期保持著密切的個人和商業關係。" data-src="https://static01.nyt.com/images/2026/12/02/multimedia/ST-BUFFETT-OPEN-MARRIAGE-ghlz/ST-BUFFETT-OPEN-MARRIAGE-ghlz-master1050.jpg" src="https://static01.nyt.com/images/2026/12/02/multimedia/ST-BUFFETT-OPEN-MARRIAGE-ghlz/ST-BUFFETT-OPEN-MARRIAGE-ghlz-master1050.jpg"/></div><figcaption><span>巴菲特與《華盛頓郵報》出版人凱瑟琳·格雷厄姆長期保持著密切的個人和商業關係。</span> <cite>WWD</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Buffett had invested in The Washington Post in the 1970s. Graham portrayed him in her 1997 memoir, “Personal History,” as a “great friend, teacher, and mentor,” though Buffett also had a more personal relationship with her that precipitated the end of his living with Susie and continued several years into his relationship with Menks, according to “The Snowball,” and was highlighted in The Post’s own obituary of Buffett.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">巴菲特在1970年代投資了《華盛頓郵報》。格雷厄姆在1997年的回憶錄《個人史》(Personal History)中將他描繪為「偉大的朋友、老師和導師」，但根據《雪球》以及《華盛頓郵報》自己的巴菲特訃告，巴菲特與她還存在更私密的關係，這段關係促成了他與蘇西同居生活的結束，並在與門克斯的關係開始後還持續了幾年。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I was a little surprised they laid it out so clearly,” Sally Quinn, a longtime Post writer and widow of its former editor Ben Bradlee, said in an interview on Wednesday.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我有點驚訝他們把這件事寫得這麼清楚，」《華盛頓郵報》長期撰稿人、該報前編輯本·布拉德利的遺孀薩莉·奎因週三在接受採訪時說。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/style_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">She had just published a column in The Post about Buffett. She recalled seeing Buffett frequently over the years at Graham’s house, where the two comported themselves almost like a “married couple.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">她剛在《華盛頓郵報》上發表了一篇關於巴菲特的專欄。她回憶說，多年來她經常在格雷厄姆家裡見到巴菲特，兩人相處起來幾乎像「一對夫妻」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Interestingly, over dozens of interactions with Buffett, Quinn doesn’t remember ever meeting Astrid or Susie. “I never saw them,” she said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">有趣的是，在與巴菲特的數十次接觸中，奎因不記得曾見過阿斯特麗德或蘇西。「我從沒見過她們，」她說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In fact, Buffett seemed to compartmentalize his relationships with both Menks and his wife. Although “The Snowball” describes Warren, Astrid and Susie as sending out joint Christmas cards, it notes that few of the people who knew Susie well also knew Astrid, and vice versa.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">事實上，巴菲特似乎把與門克斯和妻子的關係分隔處理。儘管《雪球》描述沃倫、阿斯特麗德和蘇西會寄出聯合聖誕賀卡，但書中也指出，熟悉蘇西的人中很少有人也認識阿斯特麗德，反之亦然。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In 2003, Susie was diagnosed with oral cancer. A year later, at 72, she went with Warren on a trip to Cody, Wyo., and suffered a cerebral hemorrhage. She died with her husband at her side.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">2003年，蘇西被診斷出口腔癌。一年後，72歲的她隨沃倫前往懷俄明州科迪旅行時突發腦溢血。她在丈夫陪伴下去世。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">He was said to be virtually inconsolable. Two years later, he married Menks, who survives him.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">據說他幾乎悲痛欲絕。兩年後，他與門克斯結婚，門克斯現在仍然健在。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Susie was “an amazing woman, and he loved her, worshiped her,” von Furstenberg, a longtime friend of Buffett’s, said by phone on Wednesday. “And then, at some point, she lived in San Francisco and she found Astrid, and Astrid took care of him, and she’s equally wonderful. I don’t know what a conventional marriage is. Warren Buffett was a fantastic man who understood the power of compounding.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">蘇西是「一位了不起的女性，他深愛著她、崇拜她，」巴菲特長期朋友馮芙絲汀寶週三在電話中說。「後來，某個時候，她在舊金山生活期間認識了阿斯特麗德，阿斯特麗德照顧他，她也同樣出色。我不知道什麼是傳統婚姻。沃倫·巴菲特是一個了不起的人，他懂得複利的力量。」</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid4","adv":""}' id="medium-rectangle-ad-3"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/style_4__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In both romance and in finance, apparently.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">顯然，在愛情和金融領域都是如此。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><p class="cn-p">Jacob Bernstein為《紐約時報》風尚版報導權力與特權問題。</p><p class="cn-p">翻譯：晉其角</p></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/style/20261211/warren-buffett-astrid-menks-susie-buffett-marriage/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>

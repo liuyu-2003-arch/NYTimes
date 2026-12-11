@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在美鐵列車上偶遇拜登 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">在美鐵列車上偶遇拜登</h1>
+    <h2 class="en-headline">Of All the Trains on the Northeast Corridor, Joe Biden Walked Onto Mine</h2>
+    <div class="meta-line">SHAWN McCREESH <span style="margin: 0 8px;">•</span> 2026-12-11</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo small-span-photo"><img alt="週四，美鐵列車上的喬·拜登。" height="1024" src="https://static01.nyt.com/images/2026/12/10/us/10dc-biden-amtrak/10dc-biden-amtrak-jumbo.jpg" width="684"/><figcaption><span>週四，美鐵列車上的喬·拜登。</span> <cite>Shawn McCreesh/The New York Times</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">It was shortly after noon on Thursday and I was on an Amtrak train headed for Washington.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">那是週四中午剛過，我正坐在一列開往華盛頓的美鐵列車上。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">I got an aisle seat at one of those little folding tables around which four people sit facing each other, trying not to spill coffee or step on someone’s foot. There I was, typing on my laptop as we pulled out of Wilmington and generally minding my own damn business, when an old man in a sharp navy suit plopped down in the seat directly across from mine.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">我找了個靠過道的座位，旁邊是火車上常見的那種小摺疊桌，四個人兩兩相對而坐，小心翼翼地不讓咖啡灑出來，也盡量不踩到別人的腳。列車緩緩駛出威爾明頓，我正埋頭在筆記型電腦上打字，自顧自地忙著手頭的事，這時，一位身穿筆挺藏藍色西裝的老人一屁股坐在了我正對面的座位上。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">It was Joe Biden.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">是喬·拜登。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">He was rolling heavy. Three Secret Service agents. Two of them slid into the seats around the table, the third across the aisle. Just me, the former president and his security detail, all trying not to knock knees.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">他的陣仗不小，帶著三名特勤局特工。其中兩人在桌旁落座，第三人坐在過道另一側。就這樣，我和這位前總統以及他的安保人員擠在一起，大家都盡量避免膝蓋碰到對方。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/usa_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Biden stuck out his hand and introduced himself. I reciprocated, informing him that he was now sitting with a White House correspondent for The New York Times.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">拜登伸出手，作了自我介紹。我也報上了自己的身份，告訴他，此刻坐在他對面的是《紐約時報》的一名駐白宮記者。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">His agents exchanged stricken looks. Their protectee perked up. Blue eyes twinkling, he spent the next three minutes answering my questions over the repeated objections of his agents and one panicked aide who was not there but kept calling both him and me to end the impromptu interview.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">幾名特工驚慌地交換了一下眼神，他們的保護對象卻一下子來了精神。拜登藍色的眼睛閃著光，接下來的三分鐘裡，不顧特工們的一再阻攔，回答了我的問題。一名不在現場、卻已慌了神的助手不斷給他和我打電話，要求結束這場即興採訪。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">I asked him when was the last time he spoke to President Trump.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">我問他，上一次與川普總統交談是什麼時候。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I don’t remember,” Mr. Biden replied.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我不記得了，」拜登回答。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Was it sometime in the last year, though?</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">不過，是發生在過去一年裡嗎？</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Yeah,” he said, “I’ve spoken to him.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「是的，」他說，「我跟他講過話。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">He seemed more coy than confused. When I asked what he talked about with Mr. Trump, Mr. Biden smiled wide and said: “Nothing of interest.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">與其說他有些糊塗，不如說他有意賣關子。當我問他和川普談了些什麼時，拜登咧嘴一笑，說：「沒什麼值得一提的。」 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">My seatmate faced an embarrassing setback this week after plans for his presidential center were met with pushback from the Wilmington Public Library, whose board members said they had never agreed to give up their historic building. They told Mr. Biden to pick some place else. This was another indignity for a project that has struggled to find funding, let alone a home.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">我的對座本週遭遇尷尬挫折：他的總統中心計劃遭到威爾明頓公共圖書館抵制，圖書館董事會成員說他們從未同意讓出那棟歷史建築。他們讓拜登另選地方。對於這個一直難以找到資金、更別提選址的項目來說，這是又一次難堪。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">On the train, Mr. Biden insisted this week’s kerfuffle was much ado about nothing.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在列車上，拜登堅稱，本週的這場風波不過是小題大做。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Oh, it is going to go to Wilmington,” he said placidly. “It’s in the process.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「哦，中心肯定會建在威爾明頓，」他平靜地說。「正在推進中。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">At this, the agent in the seat next to his cut in.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這時，坐在他旁邊的特工插話了。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I don’t think we should do this on the record,” he said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我覺得我們不該公開談這些，」他說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Biden glanced down at his aviator sunglasses, folded on the little table before him.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">拜登低頭看了一眼摺疊起來放在面前小桌上的飛行員墨鏡。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I can answer a few more questions,” he said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我還可以再回答幾個問題，」他說。 </div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/usa_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">OK, how about this one: Who should run for president in 2028 — which Democrats are you liking these days?</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">好吧，那麼這個問題怎麼樣：2028年誰應該競選總統——最近有哪些民主黨人是你看好的？</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I think I’m going to run again,” he answered.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我想我會再次參選，」他回答。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Surely that’s a joke, I said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這肯定是開玩笑吧，我說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“It is,” he said. “There’s a lot of candidates, and there’s a lot of good ones. We’ll see. We’re just getting started.” But he wouldn’t endorse anyone in particular. “I’m not going to do that now,” he said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「是玩笑，」他說。「有很多候選人，很多優秀候選人。我們拭目以待吧。這才剛剛開始。」 但他不願明確表示支持任何人。「我現在不會那麼做，」他說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">He found it “interesting” that Alexandria Ocasio-Cortez has decided to run for the Senate and not president. “I think it’s a good decision on her part,” he said. “I think she’s capable of an awful lot.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">他覺得亞歷山德里婭·奧卡西奧-科爾特斯決定競選參議員而不是總統「很有意思」。「我認為對她來說這是個好決定，」他說。「我認為她大有可為。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">He still stays in touch with Kamala Harris, he said, and last spoke to his vice president “a couple weeks” ago. In the memoir she published last year she wrote about the “recklessness” of Mr. Biden’s decision to seek re-election. I started to ask him about this quote on the train when his Secret Service agents interrupted again, insisting that I speak on the phone with the former president’s longtime loyal aide TJ Ducklo.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">他說仍與卡瑪拉·哈利斯有聯繫，上次和這位前副總統通話是「幾週」前。哈利斯去年出版的回憶錄寫道，拜登尋求連任的決定是「輕率的」。我在火車上剛想問他如何看待這句話，特勤局特工再次打斷，堅持讓我與前總統長期以來忠心耿耿的助手TJ·達克洛通電話。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/usa_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Ducklo told me that this was neither the time nor the place for an ex-presidential interview. Mr. Biden grinned mischievously but seemed to accept the fun was over. His agents eased him up out of Seat 7C and said he had to use the restroom. He never returned. They found seats in a different train car.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">達克洛告訴我，現在既不是時候也不是地方採訪一位前總統。拜登調皮地笑了笑，但似乎也接受了樂子已經結束的事實。特工們扶他從7C座起身，說他要上洗手間。他再沒回來。他們在另一節車廂找了座位。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">My run-in was a reminder of a painful paradox that defined Mr. Biden’s presidency: The career politician who always loved mouthing off to reporters spent so much of his presidency smothered by aides who kept him away from the press. Worried about what word salad he might serve up or how old he presented, they decided instead to build a bubble around him.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這次偶遇讓我想起了貫穿拜登總統任期的一個令人痛心的悖論：這位向來喜歡對記者侃侃而談的職業政治人物，在總統任期的大部分時間裡，卻被那些不讓他接觸媒體的助手管得嚴嚴實實。助手們擔心他說出什麼語無倫次的話，或是顯得過於蒼老，於是決定將他與外界隔絕開來。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">While in office, Mr. Biden never sat for an interview with this newspaper — the first president in decades not to do so. Even now, out of office and evidently in the mood to gab, he is told — by an aide not even physically present — that he is not allowed to talk.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在任期間，拜登從未接受過本報的專訪——他是幾十年來第一位沒有這樣做的總統。即便如今已經卸任，而且顯然很有興緻聊上幾句，他仍被告知不許開口——發出這一指令的助手甚至都不在現場。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">When the train pulled into Union Station in Washington, Mr. Biden’s detail walked him toward two Chevrolet Suburbans idling at the end of the platform. Passengers stopped to gawk and take pictures. “Thank you!” one woman cried.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">列車駛入華盛頓聯合車站時，拜登的安保人員陪著他走向停在站台盡頭、發動機仍在運轉的兩輛雪佛蘭Suburban越野車。乘客們紛紛駐足圍觀、拍照。「謝謝您！」一名女子喊道。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">An Amtrak employee watched all this with amusement.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">一名美鐵員工饒有興緻地看著這一切。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“He’s here all the time,” she laughed.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我們經常在這兒見到他，」她笑著說。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><div class="css-1i6tsou" data-poster=""><div class="css-hsn83p eqi4ubu0" data-poster=""><div class="" data-poster=""><p class="cn-p">Shawn McCreesh是《紐約時報》白宮記者，報導川普政府新聞。</p><p class="cn-p">翻譯：經雷</p></div></div></div></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/usa/20261211/biden-amtrak-train/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>
