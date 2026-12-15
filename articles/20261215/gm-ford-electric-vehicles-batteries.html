@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通用汽車和福特在電池領域追趕中國 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">通用汽車和福特在電池領域追趕中國</h1>
+    <h2 class="en-headline">G.M. and Ford Race to Try to Catch Up to China on Batteries</h2>
+    <div class="meta-line">JACK EWING, SARAH RICE <span style="margin: 0 8px;">•</span> 2026-12-15</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="在通用汽車的實驗室裡，礦物和化學品在巨大的不鏽鋼大桶中不斷翻攪，調製一種出用於電動汽車電池的「秘方」。" height="700" src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-01-czvw/14biz-ev-battery-01-czvw-master1050.jpg" width="1050"/><figcaption><span>在通用汽車的實驗室裡，礦物和化學品在巨大的不鏽鋼大桶中不斷翻攪，調製一種出用於電動汽車電池的「秘方」。</span> <cite></cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Inside an experimental factory near Detroit, minerals and chemicals churn inside giant stainless steel vats to create a secret sauce that, if all goes well, could give General Motors a way to survive turbulence in the global auto industry.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在底特律附近的一座實驗工廠內，礦物和化學品在巨大的不鏽鋼大桶中不斷翻攪，調製一種秘方；如果一切順利，它或許能為通用汽車提供一條在全球汽車業動盪中生存下去的出路。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The slurry that pours out of the vats at G.M.'s research and development center in Warren, Mich., is the essential ingredient in a new kind of battery that, company executives say, will let them make electric cars significantly cheaper.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">從通用汽車位於密西根州沃倫市研發中心大桶中流出的漿料是一種新型電池的關鍵原料；公司高管表示，這種電池將使他們能夠造出便宜得多的電動汽車。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The effort is part of an attempt by U.S. automakers to survive in a world where Chinese automakers have the technological lead.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在一個中國車企佔據技術領先地位的世界裡，這項努力是美國汽車製造商的一種求生舉措。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Ford Motor is also ramping up its battery manufacturing capability, part of a surge in domestic factories that has the support of the Trump administration, despite the president’s long-held aversion to electric vehicles.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">福特汽車也正在擴大其電池製造能力，這是美國本土建廠熱潮的一部分；儘管川普總統長期以來對電動汽車持反感態度，但這股熱潮仍得到了川普政府的支持。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Last month Ford began producing batteries at a new factory in Marshall, Mich., roughly halfway between Detroit and Lake Michigan, using a different low-cost technology than G.M. The batteries will power the Fathom, a midsize electric pickup that Ford says will cost less than $30,000 when it goes on sale next year.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">上個月，福特在密西根州馬歇爾市（大致位於底特律與密西根湖之間）的一家新工廠開始生產電池，採用的是與通用汽車不同的低成本技術。這些電池將用於為中型電動皮卡Fathom提供動力；福特表示，該車型明年上市時售價將低於3萬美元。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">These investments may seem surprising considering that, only about a year ago, Ford and G.M. slashed their electric vehicle plans, canceling some models and booking multibillion-dollar losses for projects that they determined would no longer pay off. Ford shut down a battery factory in Kentucky only months after it had begun production.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><span>考慮到僅僅大約一年前，福特和通用汽車還大幅削減了電動汽車計劃，取消了部分車型，並為他們認定不再划算的項目計提了數十億美元的損失，這些投資或許令人意外。福特在肯塔基州一家電池工廠投產僅數月後便將其關閉。</span></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But it is impossible for U.S. auto executives to ignore the soaring popularity of electric vehicles in Asia, Europe and the rest of the world, which has accelerated since the war with Iran drove up fuel prices. G.M. and Ford’s investments in batteries, their executives say, are proof that they will be ready when that wave inevitably hits the United States.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但美國汽車行業高管無法忽視電動汽車在亞洲、歐洲和世界其他地區日益飆升的受歡迎程度——自與伊朗的戰爭推高燃油價格以來，這一趨勢進一步加速。通用汽車和福特的高管表示，他們在電池領域的投資證明，當這股浪潮不可避免地席捲美國時，他們將做好準備。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“The writing is on the wall,” said Kurt Kelty, G.M. vice president for battery and sustainability. “Batteries are where it’s going to be won or lost.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「大勢已明朗，」通用汽車負責電池與可持續發展的副總裁庫爾特·凱爾蒂說。「電池將是決定勝負的關鍵。」</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="通用汽車電芯創新中心原型裝配區裡的金屬箔卷。" data-src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-03-czvw/14biz-ev-battery-03-czvw-master1050.jpg" src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-03-czvw/14biz-ev-battery-03-czvw-master1050.jpg"/></div><figcaption><span>通用汽車電芯創新中心原型裝配區裡的金屬箔卷。</span> <cite></cite></figcaption></figure><figure class="article-inline-photo"><div class="img-box"><img alt="金屬箔在烘烤前塗覆上承載電荷的材料。" data-src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-05-czvw/14biz-ev-battery-05-czvw-jumbo.jpg" src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-05-czvw/14biz-ev-battery-05-czvw-jumbo.jpg"/></div><figcaption><span>金屬箔在烘烤前塗覆上承載電荷的材料。</span> <cite></cite></figcaption></figure><figure class="article-inline-photo"><div class="img-box"><img alt="用於將電極烘烤到金屬箔上的烘箱。" data-src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-04-czvw/14biz-ev-battery-04-czvw-jumbo.jpg" src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-04-czvw/14biz-ev-battery-04-czvw-jumbo.jpg"/></div><figcaption><span>用於將電極烘烤到金屬箔上的烘箱。</span> <cite></cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Batteries are the most expensive part of electric vehicles and the most difficult to manufacture. They determine how much cars cost and how far they can travel on a charge. American carmakers, which make most of their money selling large, gasoline or diesel-powered pickups and sport utility vehicles, desperately need lower-cost batteries to remain profitable.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">電池是電動汽車中最昂貴、也最難製造的部件。它決定了汽車的成本以及單次充電後的續航裡程。主要依靠銷售大型汽油或柴油皮卡及運動型多用途車(SUV)盈利的美國車企，迫切需要更低成本的電池以維持盈利能力。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The United States is the second-largest producer of electric vehicle batteries after China, according to Benchmark Mineral Intelligence, a research firm. But it is a distant second, accounting for 5 percent of output compared with 87 percent for China.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">根據研究機構基準礦業情報(Benchmark Mineral Intelligence)的數據，美國是僅次於中國的第二大電動汽車電池生產國。但美國遠遠落後，產量佔全球的5%，而中國為87%。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">And most U.S. battery factories suffer from the same problem. They remain dependent on Chinese suppliers for many battery components and for materials like refined lithium and graphite. Even Tesla, the dominant U.S. electric carmaker, relies heavily on Chinese suppliers.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">而且大多數美國電池工廠都面臨同樣的問題：它們在許多電池零部件以及精鍊鋰、石墨等材料方面仍依賴中國供應商。即便是佔據主導地位的美國電動汽車製造商特斯拉，也高度依賴中國供應商。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“We always talk about needing domestic production of batteries,” said Gene Berdichevsky, chief executive of Sila, which makes a substitute for Chinese graphite at a factory in Washington. “But anytime you lift a mask on something that’s supposedly American, the supply chain comes from China.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我們總是談論需要實現電池的本土生產，」Sila公司首席執行官吉恩·貝爾迪切夫斯基說，該公司在華盛頓州的一家工廠生產中國石墨的替代品。「但每當你揭開所謂美國產品的面具，就會發現供應鏈來自中國。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The technology G.M. is working on will help address that problem, said Mr. Kelty, who like many of his peers in the fledgling U.S. battery industry previously worked at Tesla.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">與新興美國電池行業的許多同行一樣曾在特斯拉任職的凱爾蒂表示，通用汽車正在研發的技術將有助於解決這一問題。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The batteries being perfected at G.M.’s research and development center in Warren use a technology known as LMR, which stands for “lithium manganese rich.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">通用汽車沃倫研發中心正在完善的電池採用了一種被稱為LMR（即「富鋰錳基」）的技術。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The batteries contain more manganese, a silvery metal, and less nickel than most electric vehicle batteries, and almost no cobalt, significantly reducing cost. G.M. chose the technology in part because it is less dependent on Chinese suppliers. “We’re looking to try to bring as much of that supply chain in North America as possible,” Mr. Kelty said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">與大多數電動汽車電池相比，這種電池含有更多的銀白色金屬錳、更少的鎳，且幾乎不含鈷，從而大幅降低了成本。通用汽車選擇該技術的部分原因在於它對中國供應商的依賴度更低。「我們正設法盡可能多地把這條供應鏈引入北美，」凱爾蒂說。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="用於製造紐扣電池以測試電極的實驗室。" data-src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-06-czvw/14biz-ev-battery-06-czvw-master1050.jpg" src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-06-czvw/14biz-ev-battery-06-czvw-master1050.jpg"/></div><figcaption><span>用於製造紐扣電池以測試電極的實驗室。</span> <cite></cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">LMR batteries were long considered impractical because they wore out too quickly. G.M. researchers used artificial intelligence to analyze 300,000 possible combinations of chemicals and minerals to solve that problem, narrowing the options to a few dozen for testing.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">富鋰錳基電池長期以來被認為不切實際，因為它們損耗過快。通用汽車的研究人員利用人工智慧分析了30萬種可能的化學品和礦物質組合來解決這一問題，將備選範圍縮小到幾十種進行測試。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">By adding closely guarded ingredients, G.M. researchers figured out a way to make LMR batteries durable enough. A G.M. joint venture with LG Energy Solution plans to begin manufacturing the batteries for G.M. vehicles that will go on sale in 2028.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">通過添加高度保密的成分，通用汽車的研究人員找到了讓富鋰錳基電池足夠耐用的方法。通用汽車與LG新能源(LG Energy Solution)成立的一家合資企業計劃開始生產這種電池，用於通用汽車2028年上市的車型。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Ford has said it is also working on LMR technology but its Marshall plant is building LFP batteries whose main ingredients are lithium, iron and phosphate. LFP was invented in the lab led by John Goodenough, a professor at the University of Texas at Austin. Mr. Goodenough, who died in 2023, shared a Nobel Prize in Chemistry for his work on batteries.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">福特表示自己也在研發富鋰錳基技術，但其馬歇爾工廠目前生產的是LFP電池，其主要成分是鋰、鐵和磷酸鹽。LFP<span>電池是在得克薩斯大學奧斯汀分校教授約翰·古迪納夫領導的實驗室中發明的。於2023年去世的古迪納夫因在電池領域的研究分享了諾貝爾化學獎。</span></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But Chinese firms were the first to mass produce LFP batteries and improve them to the point that they could come close to matching the performance of batteries that use nickel and cobalt. Somewhat ironically, Ford licensed technology for the Marshall factory from CATL, a Chinese company that is the largest producer of batteries.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但中國企業率先實現了LFP電池的大規模量產，並改進其性能，使其幾乎可與使用鎳和鈷的電池相媲美。有些諷刺的是，福特馬歇爾工廠的技術是從最大的電池製造商、中國企業寧德時代獲得授權的。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Battery manufacturing is a huge leap for carmakers. Typical vehicle factories are filled with the sounds of banging metal and power tools as vehicles creep down assembly lines. Sparks fly from robot welders.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">電池製造對汽車製造商而言是一次巨大的跨越。典型的汽車工廠裡充滿了金屬撞擊聲和電動工具的聲響，車輛沿著裝配線緩緩前行，焊接機器人火花四濺。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Battery factories are eerily quiet and cleaner than hospitals. At Ford’s Marshall factory, workers don protective suits that cover them from head to toe, then pass through plexiglass portals where they are sprayed with compressed air to remove any residual dust.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">電池工廠靜得出奇，且比醫院還要潔凈。在福特的馬歇爾工廠，工人們穿上從頭到腳遮蓋全身的防護服，然後穿過有機玻璃通道，在那裡接受壓縮空氣風淋，以清除任何殘留灰塵。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Small particles, moisture, really any process variation can affect the performance of an individual cell,” Tracy Church, the plant manager, told reporters in Marshall last month.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「微小顆粒、濕氣，實際上任何工藝偏差都可能影響單個電芯的性能，」工廠經理特蕾西·丘奇上個月在馬歇爾市告訴記者。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Inside the plant, rolls of film are coated with a mixture of lithium and other metals and chemicals, then dried, cut and stacked to form electrodes that are packaged inside rigid metal containers.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在工廠內部，成卷的薄膜被塗上鋰與其他金屬和化學物質的混合物，隨後經過烘乾、裁切和疊片形成電極，最後封裝在堅硬的金屬外殼中。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="用塗布機塗覆儲存電荷的材料，隨後將其烘烤到電芯上。" data-src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-01-cjpq/14biz-ev-battery-01-cjpq-master1050.jpg" src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-01-cjpq/14biz-ev-battery-01-cjpq-master1050.jpg"/></div><figcaption><span>用塗布機塗覆儲存電荷的材料，隨後將其烘烤到電芯上。</span> <cite></cite></figcaption></figure><figure class="article-inline-photo"><div class="img-box"><img alt="電池實驗室裡的正極材料合成。" data-src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-tcvf/14biz-ev-battery-tcvf-jumbo.jpg" src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-tcvf/14biz-ev-battery-tcvf-jumbo.jpg"/></div><figcaption><span>電池實驗室裡的正極材料合成。</span> <cite></cite></figcaption></figure><figure class="article-inline-photo"><div class="img-box"><img alt="罐中的富鋰錳基正極粉末。" data-src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-02-cjpq/14biz-ev-battery-02-cjpq-jumbo.jpg" src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-ev-battery-02-cjpq/14biz-ev-battery-02-cjpq-jumbo.jpg"/></div><figcaption><span>罐中的富鋰錳基正極粉末。</span> <cite></cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Making cars is a very different skill set than making batteries,” said Alan Clarke, another Tesla veteran who is vice president of advanced vehicle projects at Ford.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「造車和造電池是非常不同的兩套技能，」福特先進汽車項目副總裁、另一位前特斯拉員工艾倫·克拉克說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">LFP batteries do not use nickel or cobalt, but still depend on raw materials from China. “It is very, very difficult to completely remove China from the process,” said Evan Hartley, research manager at Benchmark.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">LFP電池不使用鎳或鈷，但仍依賴來自中國的原材料。「要將中國完全排除在這一流程之外是非常、非常困難的，」基準礦業情報研究經理埃文·哈特利說。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid4","adv":""}' id="medium-rectangle-ad-3"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_4__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Dozens of start-ups are working on promising new battery recipes that would pack more energy into smaller packages, in many cases without relying on Chinese suppliers. But the smaller firms struggle to make the leap from lab to mass production, which costs hundreds of millions of dollars.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">數十家初創企業正在研發有前景的新型電池配方，這些配方能夠在更小的封裝內儲存更多能量，且在許多情況下不依賴中國供應商。但規模較小的公司難以完成從實驗室到大規模量產的跨越，這一過程需要耗資數億美元。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">G.M. executives say they designed their operation in Warren expressly to bring new battery technologies across this “valley of death.” One building in the $900 million complex houses researchers working on basic research. A second develops battery prototypes. And a third perfects mass production methods.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">通用汽車高管表示，他們在沃倫市設立這一基地，正是為了幫助新電池技術跨越這道「死亡之谷」。在這座耗資9億美元的園區內，一棟大樓容納了從事基礎研究的研究人員，第二棟大樓負責開發電池原型，第三棟大樓則致力於完善大規模生產工藝。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The Trump administration has been an unexpected ally. Republicans killed tax credits for electric vehicle buyers last year, but have preserved subsidies for battery manufacturers because of their growing importance for military uses like drones.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">川普政府成為了一個意想不到的盟友。共和黨人去年取消了針對電動汽車買家的稅收抵免，但由於電池在無人機等軍事用途上的重要性日益凸顯，他們保留了對電池製造商的補貼。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The Pentagon is supplying Sila, Mr. Berdichevsky’s company, with loans of up to $1.4 billion to expand production of its silicon-based battery component. Sila’s product increases battery performance and reduces the need for graphite, which is available almost exclusively from China. Sila has contracts to supply its material to Panasonic Energy Corporation, which makes batteries for Tesla and is building a new factory in Kansas.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">五角大廈正向貝爾迪切夫斯基的Sila公司提供最高14億美元的貸款，用於擴大其硅基電池組件的生產。Sila的產品能提升電池性能，並減少對幾乎只能從中國獲得的石墨的需求。Sila已簽訂合同，向松下能源公司供應其材料；松下為特斯拉生產電池，並正在堪薩斯州建設一座新工廠。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But China is far ahead. The Chinese government made batteries a priority years ago, promoting manufacturers and suppliers of materials like refined lithium. The only hope for the U.S. car industry, some executives say, is to develop technologies where they have a clear advantage.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但中國仍大幅領先。中國政府多年前就將電池列為優先發展產業，扶持製造商以及精鍊鋰等材料的供應商。一些高管表示，美國汽車行業唯一的希望在於開發自身具備明顯優勢的技術。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">One example might be sodium-ion batteries whose key ingredient is sodium carbonate, also known as soda ash. The United States has by far the largest reserves of soda ash, chiefly in Wyoming.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">一個例子可能是鈉離子電池，其關鍵原料是碳酸鈉（又稱純鹼）。美國的純鹼儲量有絕對優勢，主要集中在懷俄明州。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid5","adv":""}' id="medium-rectangle-ad-4"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_5__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Sodium-ion batteries do not store enough energy per pound to be practical for vehicles. But the technology is improving fast and, with the right support, could be competitive within a few years, said Vineet Mehta, a former director of battery technology at Tesla.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">鈉離子電池每磅儲存的能量不足以具備車用價值。但前特斯拉電池技術總監維尼特·梅塔表示，這項技術正在迅速進步，在獲得適當支持的情況下，幾年內可能具備競爭力。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Sodium ion is “a way to leapfrog or circumvent China’s supply chain advantage,” Mr. Mehta said. “If you want to do domestic battery production," he added, “you have to be a little bit cleverer.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">梅塔說，鈉離子電池是「跨越或繞過中國供應鏈優勢的一種方式」。「如果你想在本土生產電池，」他還說，「就必須機靈一點。」</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><p class="cn-p">Jack Ewing撰寫關於汽車產業的報導，重點關注電動車領域。</p><div class="" data-poster=""><br/></div></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/business/20261215/gm-ford-electric-vehicles-batteries/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>

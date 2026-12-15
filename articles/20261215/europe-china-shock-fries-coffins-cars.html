@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>「第二次中國衝擊」 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">「第二次中國衝擊」</h1>
+    <h2 class="en-headline">Fries, Coffins, Cars: A Second ‘China Shock’ Alarms Europe</h2>
+    <div class="meta-line">JEANNA SMIALEK, KOBA RYCKEWAERT <span style="margin: 0 8px;">•</span> 2026-12-15</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="馬尼拉街頭炸薯條的小販。菲律賓的薯條市場正在迅速增長，中國的馬鈴薯加工企業在這一市場日益佔據主導地位。
+
+" height="700" src="https://static01.nyt.com/images/2026/12/11/multimedia/11int-europe-china-01-qtwc/11int-europe-china-01-qtwc-master1050.jpg" width="1050"/><figcaption><span>馬尼拉街頭炸薯條的小販。菲律賓的薯條市場正在迅速增長，中國的馬鈴薯加工企業在這一市場日益佔據主導地位。 </span><cite>Jam Sta Rosa/Agence France-Presse — Getty Images</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">French fries were invented in Belgium, but they are increasingly made in China.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">薯條起源於比利時，但如今它越來越多產自中國。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Though fries eaten in Europe are still mostly produced there, ever-more-efficient Chinese potato processors increasingly dominate the fast-growing markets in the Philippines and South Korea, edging out once-powerful European exporters.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">儘管歐洲人吃的薯條仍大多在當地生產，但生產效率不斷提高的中國馬鈴薯加工企業正日益主導菲律賓和韓國等快速增長的市場，將一度實力雄厚的歐洲出口商擠出了市場。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Asia has developed a lot of factories — is producing a lot of French fries — and that was not expected,” explained Chems Mabrouk, a representative for a union that supports Belgian employees who might soon lose their jobs to a plant closure.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「亞洲建了很多工廠，生產了大量薯條，這是我們沒有預料到的，」工會代表謝姆斯·馬布魯克說。他所在的工會為可能因工廠關閉而很快失業的比利時員工提供支持。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The humble spud is one example, among many, of how China is cementing its global economic foothold at a cost to producers in Europe.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">不起眼的馬鈴薯只是眾多例子之一，反映出中國如何以歐洲生產商為代價鞏固自己在全球經濟中的地位。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China’s trade surplus with the rest of the world has reached nearly $1.2 trillion as of the first 11 months of 2026, putting it on track for a record year, and its trade gap with Europe is widening rapidly. Ursula von der Leyen, the president of the European Union’s executive arm, has called this moment the “second China shock,” a follow-up to China’s world-changing rise to manufacturing dominance in the early 2000s.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">2026年前11個月，中國與世界其他地區的貿易順差已接近1.2萬億美元，全年數值有望創下歷史紀錄，它對歐洲的貿易順差也在迅速擴大。歐盟執行機構主席烏爾蘇拉·馮德萊恩稱這一時刻為「第二次中國衝擊」，這是繼中國在2000年代初崛起為製造業主導力量、改變世界之後的又一波衝擊。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="歐盟委員會主席烏爾蘇拉·馮德萊恩曾表示，歐盟正面臨「第二次中國衝擊」。" data-src="https://static01.nyt.com/images/2026/12/11/multimedia/11int-europe-china-ftmw/11int-europe-china-ftmw-master1050.jpg" src="https://static01.nyt.com/images/2026/12/11/multimedia/11int-europe-china-ftmw/11int-europe-china-ftmw-master1050.jpg"/></div><figcaption><span>歐盟委員會主席烏爾蘇拉·馮德萊恩曾表示，歐盟正面臨「第二次中國衝擊」。</span> <cite>Alexandra Beier/Agence France-Presse — Getty Images</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">As China confronts slowing economic growth and a shrinking population, its producers have been turning to shoppers abroad — often undercutting Western manufacturers thanks to less expensive labor, cheaper energy and careful strategic investment. In some cases, European industry argues, the Chinese government is also subsidizing production, enabling Chinese manufacturers to sell goods at prices that European companies cannot match.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">面對經濟增長放緩和人口萎縮，中國生產商一直在將目光轉向海外消費者。憑藉更低的勞動力成本、更便宜的能源以及精心謀劃的戰略投資，中國企業往往能以低於西方製造商的價格出售商品。歐洲工業界認為，在某些情況下，中國政府還在補貼生產，使中國製造商能夠以歐洲企業無法匹敵的價格銷售商品。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">As Beijing seeks to dominate both low- and high-value manufacturing, its trade strategy is hitting European producers hard. Chinese competition is gutting the German car industry and northern Europe’s chemicals sector. It is hitting old-fashioned producers, including fries and coffins. And it is also cornering the fields of the future, like electric vehicle batteries and artificial intelligence innovations.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">隨著北京尋求在低附加值和高附加值製造業領域都佔據主導地位，其貿易戰略正在給歐洲生產商帶來沉重打擊。來自中國的競爭正在重創德國的汽車業和北歐的化工業，也在衝擊薯條和棺材製造等傳統行業。它還在搶佔電動汽車電池和人工智慧創新等代表未來的產業領域。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China is “exporting chips of both silicon and potatoes,” said Cedric Porter, the editor of World Potato Markets, an industry-focused research publication.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">行業研究刊物《世界馬鈴薯市場》的主編塞德里克·波特說，中國「既出口硅晶片，也出口薯條」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">European Union officials have been watching the developments with alarm. Last week, they unveiled a major proposal meant to cut the continent’s reliance on supplies from China. This month, they enacted a quota on imports of Chinese hybrid cars. The Chinese Foreign Ministry called the new plans “protectionism.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">歐盟官員一直憂心忡忡地關注著事態的發展。上週，他們公布了一項重大提案，旨在減少歐洲對中國供應的依賴。本月，歐盟對從中國進口的混合動力汽車實施了配額限制。中國外交部稱這些新舉措是「保護主義」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Top E.U. leaders met on Sunday with the Chinese leader, Xi Jinping, on the sidelines of the Group of 20 summit in Miami, where they pushed him for a “more balanced” relationship.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">歐盟最高領導人週日在邁阿密二十國集團峰會期間會見了中國領導人習近平，敦促他建立「更平衡」的雙邊關係。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Some analysts wonder if the European measures are too little, too late.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">一些分析人士懷疑，歐洲採取的措施是否力度太小、為時太晚。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“The rot has set in for so long: It’s a continent that is deindustrializing alarmingly rapidly,” said Theresa Fallon, the founder and director of the Centre for Russia Europe Asia Studies in Brussels.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「這種衰退已經持續了太久：歐洲大陸正在以驚人的速度去工業化，」位於布魯塞爾的研究機構——俄羅斯、歐洲和亞洲研究中心的創始人兼主任德蕾莎·費倫說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p"><b>Stiff Competition</b></div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><b>激烈的競爭</b></div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Part of Europe’s challenge is that higher American tariffs under President Trump have caused Chinese producers to pivot toward non-U.S. markets, including Germany and Spain.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">歐洲面臨的部分挑戰在於，川普總統任內提高美國的關稅，促使中國生產商轉向美國以外的市場，包括德國和西班牙。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">As a flood of Chinese electric vehicles and textiles come their way, European governments are beginning to react. Even German officials, long relatively gentle toward China as they cozied up to the many would-be industrial consumers there, are adopting a tougher stance.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">隨著大量中國電動汽車和紡織品湧入，歐洲各國政府開始作出反應。為爭取中國眾多潛在工業品客戶，德國官員長期以來對華態度相對溫和，如今他們也開始採取更為強硬的立場。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But recognizing a challenge and solving it are two different things.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但認識到挑戰和解決挑戰是兩回事。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Take coffins. European casket makers have banded together to ask the European Union to help them to deal with an influx of cheap Chinese competitors, as Politico previously reported.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">以棺材為例。據美國政治新聞網站Politico此前報導，歐洲棺材製造商已聯合起來，要求歐盟幫助他們應對大量湧入市場的中國低價產品。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The coffins often arrive in “Ikea-style” flat packs, and they are often made of fast-growing wood, said Folco Ciulli, a Brussels-based consultant who is working to coordinate the complaint.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">正在幫助協調這一申訴的布魯塞爾顧問福爾科·丘利說，這些棺材運抵歐洲時往往採用「宜家式」的平板包裝，而且通常由速生材製成。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Over the past five years, roughly a quarter of European coffin manufacturers have gone out of business, Mr. Ciulli said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">丘利說，過去五年裡，歐洲約四分之一的棺材製造商已經倒閉。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The automotive market has shifted, too: China’s brands now account for more than 10 percent of new car sales in Western Europe. And as of earlier this year, there are more new Chinese than Japanese vehicles on European roads, according to Schmidt Automotive Research data — after decades in which Japanese cars were heavily represented there.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">汽車市場也發生了變化：中國品牌目前佔西歐新車銷量的10%以上。據施密特汽車研究公司的數據，截至今年早些時候，歐洲道路上的中國新車數量已超過日本新車。在過去幾十年裡，日本車在歐洲一直佔有很大份額。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="上月，中國太倉等待出口歐洲的汽車。研究人員稱，如今歐洲道路上行駛的中國品牌新車數量已超過日本品牌。" data-src="https://static01.nyt.com/images/2026/12/11/multimedia/11int-europe-china-02-qtwc/11int-europe-china-02-qtwc-master1050.jpg" src="https://static01.nyt.com/images/2026/12/11/multimedia/11int-europe-china-02-qtwc/11int-europe-china-02-qtwc-master1050.jpg"/></div><figcaption><span>上月，中國太倉等待出口歐洲的汽車。研究人員稱，如今歐洲道路上行駛的中國品牌新車數量已超過日本品牌。</span> <cite>Agence France-Presse — Getty Images</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">BYD, an electric car manufacturer, is overtaking the American brand Ford in terms of market share — even as the German manufacturer Volkswagen plans to cut up to 100,000 jobs.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">電動汽車製造商比亞迪的市場份額正在超過美國品牌福特。與此同時，德國汽車製造商大眾汽車卻計劃裁減多達10萬個工作崗位。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">New E.U. policies could help. High-level talks between Beijing and Brussels in China in October resulted in an agreement that European officials said could sharply cut the number of hybrid gasoline-electric cars that China sends to the European Union. The restrictions kicked in on Dec. 1.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">歐盟的新政策或許能有所幫助。今年10月，北京與布魯塞爾在中國舉行高層會談並達成一項協議。歐洲官員稱，該協議可能大幅減少中國向歐盟出口的油電混合動力汽車數量。相關限制措施已於12月1日生效。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Not everyone is convinced it will revive the European sector. “They’re putting a Band-Aid on a hemorrhaging industry,” Ms. Fallon said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但並非所有人都相信此舉能夠重振歐洲汽車業。「他們是在給一個正在大出血的行業貼創可貼，」費倫說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p"><b>Lessons in Chemistry</b></div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><b>化工業的教訓</b></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China’s dominance is hard to counter, as Europe’s chemicals industry has learned.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">正如歐洲化工業已經體會到的那樣，中國的主導地位很難撼動。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">European officials were excited when they attracted a fossil-fuel-free plastics producer, Vioneo, to the Port of Antwerp-Bruges: It was an investment worth 1.5 billion euros — about $1.6 billion — that was expected to produce more than a thousand jobs directly or indirectly by 2028.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">當歐洲官員成功吸引不使用化石燃料的塑料生產商Vioneo落戶安特衛普-布魯日港時，他們曾為此感到振奮。這是一項價值15億歐元（約合16億美元）的投資，預計到2028年將直接或間接創造逾千個就業崗位。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Late last year, though, they learned that subsidies, cheaper labor and easier access to methanol had caused the company to change its plans: It would instead establish production in China.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">然而，去年年底，他們得知，由於補貼、較低的勞動力成本以及更容易獲得甲醇原料，Vioneo改變了計劃，轉而在中國建立生產基地。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Those underlying factors are hard to shift. “There is no magical solution,” acknowledged Jacques Vandermeiren, who was until earlier this year the chief executive of the port.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這些深層次因素很難改變。「沒有什麼靈丹妙藥，」今年早些時候卸任該港口首席執行官的雅克·范德梅倫承認。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid4","adv":""}' id="medium-rectangle-ad-3"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_4__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Still, as Europe loses companies and jobs, he said, “It is time for action, not another summit.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">不過，他說，隨著歐洲不斷失去企業和就業崗位，「現在是採取行動的時候了，而不是再開一場峰會。」 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Alicia García-Herrero, a senior fellow at the European research institute Bruegel, said Beijing was also racing ahead on technology.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">歐洲研究機構布魯蓋爾研究所的高級研究員艾麗西亞·加西亞-埃雷羅說，北京在科技領域也在迅速取得領先優勢。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China already dominates in rare earth minerals — key to making high-tech chips — and has illustrated its ability to hurt Europe by stopping exports of components critical for everything from batteries to drones. Now, Beijing is working on export bans for a string of A.I.-related technologies.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國已經在對高科技晶片製造至關重要的稀土礦產領域佔據主導地位，並通過停止出口對電池、無人機等各類產品至關重要的零部件，展示了其給歐洲造成損害的能力。如今，北京正在著手制定針對一系列人工智慧相關技術的出口禁令。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“We are going to get more shocks,” Ms. García-Herrero predicted, explaining that the next one was likely to be in technology-focused industries. “The China shock 3.0 is going to be in digital services.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我們還會受到更多衝擊，」加西亞-埃雷羅預測說。她解釋稱，下一輪衝擊很可能發生在技術密集型行業。「中國衝擊3.0將發生在數字服務領域。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">It’s not just the industries of the future going to Asia. The present looks painful, too. Thomas Debay, 51, has been working for 25 years at a Belgian potato factory that is on the chopping block. The company that owns it was acquired last year by a U.S. firm, Simplot — and Simplot early this year announced plans to shut the factory. About 400 workers stand to lose their jobs.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">歐洲不僅面臨未來產業向亞洲轉移的問題，傳統產業眼下的處境也頗為艱難。51歲的托馬斯·德貝在比利時一家即將被關閉的馬鈴薯加工廠工作了25年。這家工廠所屬的企業去年被美國辛普勞公司收購，而辛普勞今年年初宣布了關閉工廠的計劃。約400名工人面臨失業。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Simplot said that closing a factory in Europe even as it opened one in China was a matter of two separate decisions, and that “having production capabilities closer to our customers improves efficiency.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">辛普勞表示，在歐洲關閉一家工廠的同時在中國開設一家工廠是兩個相互獨立的決定，並稱「將生產能力放在離客戶更近的地方有助於提高效率」。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid5","adv":""}' id="medium-rectangle-ad-4"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_5__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But the result is that Europe will export fewer potatoes than it would have done had those fries been produced in Belgium.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但這樣一來，<span>相比這些薯條留在比利時生產時，歐洲出口的馬鈴薯製品出口量將減少。</span></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“A lot of it is now being produced locally there,” Mr. Debay said of the Asian market. “So that means fewer orders for us.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">談到亞洲市場時，德貝說：「現在很多薯條都在當地生產了。也就是說我們的訂單會減少。」</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><p class="cn-p">Jeanna Smialek是《紐約時報》布魯塞爾分社社長。</p><p class="cn-p">Koba Ryckewaert是《紐約時報》記者/研究員，常駐布魯塞爾。</p></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/business/20261215/europe-china-shock-fries-coffins-cars/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>
