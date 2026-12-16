@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美國忽視了人工智慧最重大的風險 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">美國忽視了人工智慧最重大的風險</h1>
+    <h2 class="en-headline">The Big A.I. Safety Risk We’re Ignoring</h2>
+    <div class="meta-line">JAKE SULLIVAN <span style="margin: 0 8px;">•</span> 2026-12-16</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="" height="1050" src="https://static01.nyt.com/images/2026/12/14/opinion/14sullivan/14sullivan-master1050.png" width="1050"/><figcaption><span></span> <cite>Aaron Fernandez</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The United States has arrived at a turning point in its relationship with Anthropic, OpenAI and the other big artificial intelligence companies. These businesses’ A.I. programs are reaching a level of innovation that makes them a danger to American society if they are mishandled, misused or stolen. Reports of A.I.-enabled cyberattacks fill the news. The companies have identified vulnerabilities in some widely used cryptographic systems. And A.I. models are starting to evade human control.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">美國與Anthropic、OpenAI等大型人工智慧公司的關係已來到一個轉折點。這些企業的人工智慧項目所達到的創新水平意味著，一旦遭到不當處理、濫用或竊取，這些項目將對美國社會構成危險。有關人工智慧賦能網路攻擊的報導充斥報端<span>。這些公司已經在一些廣泛使用的加密系統中發現漏洞。此外，人工智慧模型</span>還開始逃避人類控制。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Industry boosters say that slowing down the breakneck speed of A.I. development would cede America’s lead to China. What they miss is that, right now, our lead can be largely erased at any second through a hack by one of our competitors or adversaries — China, Russia, North Korea or others. America’s A.I. companies are vulnerable to any of them swooping in and stealing the models.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">行業鼓吹者表示，放緩人工智慧疾風驟雨般的發展速度會將美國的領先優勢拱手讓給中國。但他們忽視了一點：就在當下，通過我們的競爭對手或敵手——中國、俄羅斯、朝鮮或其他國家——發動的一次駭客攻擊，我們的領先優勢可能隨時被大幅抹去。美國的人工智慧公司可能會被其中任何一方突入並竊取模型。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Fortunately, we can solve one problem by tackling another. We should compel the A.I. companies to strengthen their internal security before cutting-edge A.I. development proceeds further. This approach cuts off China’s main way to catch up to the United States, and it buys time to figure out how to govern the technology responsibly. It prioritizes safety while protecting our lead.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">幸運的是，我們可以通過解決一個問題來化解另一個問題。我們應當強制要求人工智慧公司在進一步推進前沿人工智慧研發之前，先加強內部安全。這一做法既切斷了中國追趕美國的主要途徑，又為我們贏得了時間，去摸索如何以負責任的方式治理這項技術。它在保護我們領先優勢的同時，將安全置於優先地位。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Researchers at the RAND Corporation have outlined five tiers of A.I. security based on the known skills of potential adversaries. Today, no leading A.I. company has publicly claimed that it can defend against the two most skilled kinds of hackers. Some say they can stop cybercriminals, the third tier of threats in RAND’s analysis; none has said it is capable of withstanding state-backed hackers (Level 4), much less top-priority campaigns by sophisticated foreign governments (Level 5). We have seen evidence of these companies’ vulnerability. This year, researchers said they used Anthropic’s Claude to gain access to areas holding some of OpenAI’s most sensitive code in less than 72 hours.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><span>蘭德公司的研究人員根據潛在對手已知的技術水平概述了人工智慧安全的五個等級。如今，沒有一家領先的人工智慧公司公開宣稱自己能夠抵禦技術最高超的兩類駭客。一些公司表示可以擋住網路犯罪分子——即蘭德分析中的第三級威脅；沒有哪家公司表示自己有能力抵禦國家支持的駭客（第四級），更不用說技術嫻熟的外國政府發動的最高優先級攻擊行動（第五級）。我們已經看到了這些公司存在脆弱性的證據。今年，研究人員稱，他們利用Anthropic的Claude在不到72小時內就</span>得以進入OpenAI存放部分最敏感代碼的區域。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/opinion_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">If the United States loses the competition with China, it will probably not be because of overregulation or slowing down the pace of A.I. progress. It will be because we failed to secure the A.I. companies.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">如果美國在與中國的競爭中落敗，原因很可能不是過度監管或放緩人工智慧的發展步伐，而是我們未能保護好人工智慧公司的安全。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">To fix this, the federal government should require every A.I. company to reach the highest levels of security as rapidly as possible, starting with Level 4 and elements of Level 5 for the most sensitive activities, with verified milestones along the way to show the companies are hardening their defenses against known hackers. Each milestone would unlock the next tier of model capability and A.I. research. A company should not be allowed to continue advancing until it meets the necessary milestone.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">要解決這一問題，聯邦政府應當要求每一家人工智慧公司儘快達到最高安全級別——先從第四級做起，並對最敏感的活動納入第五級的部分要素，同時在推進過程中設置經核查的里程碑，以證明這些公司正在針對已知駭客加固防線。每一個里程碑都將解鎖下一層級的模型能力與人工智慧研究。在達到必要里程碑之前，任何公司都不得獲准繼續向前推進。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">This is consistent with what the A.I. companies say they want. Three months ago, major tech executives endorsed the idea of “pacing the frontier” — that is, deliberately moderating the speed of high-end A.I. progress until safety practices can catch up. But since those statements, the A.I. companies have not meaningfully slowed down, apparently out of fear that their U.S. competitors will sprint ahead of them.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><span>這與人工智慧公司表示自己想要的一致。三個月前，各大科技公司高管支持「調控前沿節奏」的理念——即有意識地放緩高端人工智慧的發展速度，直到安全措施能夠跟上。但自發表那些聲明以來，這些人工智慧公司並未實質性地放慢腳步，顯然是擔心美國本土的競爭對手會衝到自己前面。</span></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">There are many proposals for how to “pace the frontier.” The companies could reallocate their computing resources from developing better models to making them safe, or they could wait several months before letting a model they just trained help design even more powerful models.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">關於如何「調控前沿節奏」，已有諸多提議。各公司可以將算力資源從開發更強模型重新調配到提升模型安全性上，也可以在剛剛訓練出一個模型後等待數月，再允許它協助設計更為強大的模型。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Security-based pacing should be part of the answer. The more powerful the model or the more advanced the A.I. research, the more secure the lab must be before pursuing it. Existing federal authorities allow the executive branch to tie the rate of A.I. development to tech companies’ ability to protect themselves from hackers. Still, Congress should pass a law codifying this approach.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">以安全為基礎的節奏調控應當成為解決方案的一部分。模型越強大或人工智慧研究越前沿，實驗室在推進之前就必須具備越高的安全性。現行聯邦授權允許行政部門將人工智慧的發展速度與科技公司防範駭客攻擊的能力掛鈎。儘管如此，國會仍應通過立法將這一做法正式確立下來。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">What would companies need to do to be able to defend against hackers who work directly or indirectly for states? Labs must isolate their “model weights” — the key capability codes for their A.I. systems — to keep them separate from outside networks. They must make data centers where much of the A.I. work is done more resistant to cyberattacks. They also must lock down the algorithmic advances that are driving much of their latest progress, and institute standards for vetting personnel more rigorously, without driving away foreign talent just because they are foreigners. And the companies must simultaneously strengthen safeguards to keep internal A.I. agents from escaping and wreaking havoc, as several hundred OpenAI agents did in July.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">為了能夠抵禦直接或間接為國家效力的駭客，各公司需要做些什麼？實驗室必須隔離其「模型權重」——即人工智慧系統的核心能力代碼——使其與外部網路隔絕。它們必須讓承擔大量人工智慧工作的數據中心具備更強的抗網路攻擊能力。它們還必須嚴密保護推動其近期大部分進展的算法進展，並建立更嚴格的人員審查標準，同時避免僅因外籍身份就趕走外國人才。與此同時，各公司還必須加強防護措施，防止內部AI智能體逃逸並造成嚴重破壞——正如今年7月數百個OpenAI智能體所做的那樣。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/opinion_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Some industry analysts will argue that according to recent estimates, China’s leading models have been trailing competitors in the United States by only a matter of months and that a slowdown that lasts a year or more could let China overtake us. That analysis is faulty.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">一些行業分析師會主張，根據近期估算，中國領先的模型僅落後美國競爭對手幾個月，持續一年或更長時間的放緩可能會讓中國反超我們。這種分析是錯誤的。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China has stayed within months of us by imitating American A.I. models and taking ideas that leak from American companies. China is “water skiing” behind the United States — if America’s pace slowed, so would China’s. Even if Chinese businesses started to narrow the gap, U.S. companies would pull away again as soon as they upgraded their security because of their huge computing advantage. Comprehensive and rigorous enforcement of semiconductor export controls would further pad the American lead.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國之所以能將差距保持在數月之內，靠的是模仿美國的人工智慧模型以及獲取從美國公司外洩的創意。中國正掛在美國身後「滑水」——如果美國放慢速度，中國也會隨之放慢。即便中國企業開始縮小差距，一旦美國公司完成安全升級，憑藉巨大的算力優勢，它們也會再次拉開距離。全面而嚴格地執行半導體出口管制，將進一步擴大美國的領先優勢。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">This policy would be unlikely to cause significant economic harm. Rather, it would free up computing capacity for existing models to serve productive uses in medicine, science and the wider economy. It would also create a level playing field. Every American A.I. company would face the same milestones — and the same incentives to get serious about security.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這一政策不太可能造成重大經濟損害。相反，它將釋放算力，使現有模型能夠服務於醫療、科學以及更廣泛經濟領域的生產性用途。它還將營造一個公平的競爭環境：每一家美國人工智慧公司都將面臨同樣的里程碑，以及同樣促使其認真對待安全問題的激勵機制。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Some argue the United States should pace the frontier only if China agrees to do the same. But security-based pacing serves American interests even if Beijing does not follow suit, because securing America’s A.I. companies protects our long-term advantages. It would also send a signal of U.S. seriousness about A.I. pacing to skeptical Chinese decision makers.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">有人認為，只有在中國同意採取同樣做法的情況下，美國才應該調控前沿節奏。但即便北京不效仿，以安全為基礎的節奏調控依然符合美國利益，因為確保美國人工智慧公司的安全就是在保護我們的長期優勢。此舉還將向心存疑慮的中國決策者發出一個信號：美國對調控人工智慧節奏是認真的。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The time this policy buys can be used to build a more comprehensive A.I. governance regime. We should block A.I. systems from building better versions of themselves without human oversight. Independent evaluators should have broad access and authority to recommend stopping A.I. research and training if they have concerns, and the government should have the power to enforce a halt.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這項政策贏得的時間可用於建立更全面的人工智慧治理體系。我們應當禁止人工智慧系統在沒有人類監督的情況下構建自身更好的版本。獨立評估機構應享有廣泛的訪問管道，並有權在存在擔憂時建議停止人工智慧研究和訓練，而政府則應擁有強制叫停的權力。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Decisions affecting all of humanity shouldn’t be left to a handful of unelected tech executives. Data center construction should happen only with the buy-in that communities rightly demand. And the gains of A.I. must be broadly shared, so workers don’t get the short end of the stick. We can use this window to work out the details of these policies and to push China to do the same.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">關乎全人類的決策不應交由少數未經選舉產生的科技高管來決定。地方社區要求數據中心的建設應首先徵得他們的許可，這是合理的。此外，人工智慧帶來的紅利必須得到廣泛共享，以免勞動者吃虧。我們可以利用這一窗口期敲定這些政策的細節，並推動中國採取同樣的做法。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/opinion_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Rarely does one national security vulnerability hand you the exact solution to another. But that is the opportunity we have right now: slowing down to protect against hackers will both strengthen our hand in competition with China and provide the space necessary for responsible A.I. development.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">一個國家安全漏洞恰好為另一個漏洞提供切實解決方案的情況實屬罕見。但這正是我們眼下面臨的機遇：放慢腳步以防範駭客，既能增強我們在對華競爭中的籌碼，又能為負責任的人工智慧發展留出必要空間。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><p class="cn-p">Jake Sullivan是哈佛大學甘迺迪學院的一名教授，也是播客節目《長遠博弈》(The Long Game)的主持人。他曾在拜登總統任內任國家安全顧問。</p></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/opinion/20261216/ai-technology-china/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>巴菲特的遺產是如何分配的 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">巴菲特的遺產是如何分配的</h1>
+    <h2 class="en-headline">Warren Buffett Didn’t Forget Employees, Journalists and a Bridge Partner in His Will</h2>
+    <div class="meta-line">LAUREN HIRSCH <span style="margin: 0 8px;">•</span> 2026-12-16</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="投資者沃倫·巴菲特於12月1日去世，留下了巨額財富。" height="700" src="https://static01.nyt.com/images/2026/12/14/multimedia/14biz-buffett-will-wmct/14biz-buffett-will-wmct-master1050.jpg" width="1050"/><figcaption><span>投資者沃倫·巴菲特於12月1日去世，留下了巨額財富。</span> <cite>Angela Weiss/Agence France-Presse — Getty Images</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The bulk of Warren Buffett’s fortune went to charity, but there was still a good amount left over for family, longtime employees, his former bridge partner and a CNBC anchor, according to his will filed in state court on Friday.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">根據週五提交給州法院的遺囑，沃倫·巴菲特的大部分財富都捐給了慈善事業，但仍為家人、長期員工、他以前的橋牌搭檔以及一名CNBC主播留下了一筆可觀的財產。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">According to the will, Mr. Buffett left $100 million in a trust for his wife, Astrid Menks Buffett, and $20 million to each of his three children. Mr. Buffett also established a $20 million trust to 28 beneficiaries, to be paid out in the event of emergency medical expenses or personal financial disasters. Among those beneficiaries: Sharon Osberg, his longtime bridge partner; Carol Loomis, a friend and veteran journalist for Fortune magazine who helped him write his annual letter to shareholders; and Becky Quick, the CNBC anchor.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">根據遺囑，巴菲特為妻子阿斯特麗德·門克斯·巴菲特留下了1億美元的信託基金，並給他的三個子女每人留下了2000萬美元。巴菲特還設立了一項2000萬美元的信託基金，列有28名受益人，用於在發生緊急醫療支出或個人財務災難時撥付。受益人包括：他的長期橋牌搭檔莎倫·奧斯伯格；他的朋友、《財富》(Fortune)雜誌資深記者卡羅爾·盧米斯，她曾協助他撰寫年度致股東信；以及CNBC主播貝基·奎克。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Ms. Quick, who initially broke the news of Mr. Buffett’s death, had a longstanding relationship with the billionaire. She frequently hosted exclusive interviews with Mr. Buffett and played an integral role at the Berkshire Hathaway annual meetings, where she would curate questions.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">率先報導巴菲特去世消息的奎克與這位億萬富翁保持了長期的來往。她經常主持對巴菲特的獨家專訪，並在伯克希爾·哈撒韋年度股東大會上扮演不可或缺的角色，負責篩選整理提問。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In the will, Mr. Buffett also suggests, but does not direct, that Ms. Quick be considered as a backup executor for the will. That role would pay a maximum of $1 million for family members and <strong>$</strong>250,000 yearly for nonfamily members.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在遺囑中，巴菲特還建議（但未作指令）考慮讓奎克擔任候補遺囑執行人。該職位的報酬上限為家庭成員100萬美元、非家庭成員每年25萬美元。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I am touched that Warren thought of me in his will,” Ms. Quick said in a statement provided by CNBC. “I have no intention of drawing on the trust.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「沃倫在遺囑中想到我，令我感動，」奎克在CNBC提供的一份聲明中表示。「我無意動用這筆信託資金。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Buffett also left $100,000 to Lacy O’Toole, the managing editor at CNBC, who had helped oversee the network’s productions with Mr. Buffett.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">巴菲特還給CNBC執行主編萊西·奧圖爾留下了10萬美元，她曾協助統籌電視台與巴菲特相關的節目製作。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I was surprised and deeply touched to learn today that Warren Buffett had included me in his will,” Ms. O’Toole said in a statement provided by CNBC on Monday. “I will donate anything I receive to foundations whose work is close to my heart.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「今天得知沃倫·巴菲特將我列入他的遺囑，我既驚訝又深受感動，」奧圖爾週一在CNBC提供的一份聲明中說。「我會將收到的任何款項捐贈給那些我深為看重的基金會。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The disclosures raised questions about the potential of conflict of interest, given that journalists are traditionally not supposed to accept money from those whom they cover, in order to maintain journalistic independence. (Ms. Loomis retired from Fortune in 2014 and was given permission by the magazine to help write Mr. Buffett’s letter.)</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這些披露引發了關於潛在利益衝突的質疑，因為按照傳統，為了保持新聞獨立性，記者不應接受報導對象的錢財。（盧米斯已於2014年從《財富》雜誌退休，並曾獲該雜誌批准協助撰寫巴菲特的信件。）</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Journalist ethics experts said it could complicate coverage going forward. “It’s difficult to cover anything related to Berkshire Hathaway, or its companies, if the public knows you’ve received a gift from Warren Buffett,” said Stephen Adler, the founder and director of the Ethics and Journalism Initiative at N.Y.U. and former editor in chief of Reuters. “I know everybody currently involved has said they’re giving the money away, or they don’t intend to draw from it, which is helpful, but I think that it still puts them in a problematic situation.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">新聞倫理專家表示，這可能會使未來的報導變得複雜。「如果公眾知道你收到了沃倫·巴菲特的饋贈，就很難報導任何與伯克希爾·哈撒韋或其旗下公司有關的事情，」紐約大學倫理與新聞倡議組織創始人兼主任、路透社前總編輯斯蒂芬·阿德勒說。「我知道目前涉及的每個人都表示要把錢捐出去，或者無意動用這筆錢，這能起到一些作用，但我認為這仍然會讓他們陷入爭議性的處境。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Buffett is donating $10 million in cash and all of his Berkshire Hathaway shares to the Buffett Family Foundation, which is to be run by his three children, Howard, Susan and Peter. He states in the will that it would be Mr. Buffett’s “general preference” for all of the assets of that foundation to be distributed within 20 years of his passing. The estate held $153 billion in Berkshire Hathaway shares as of Friday.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">巴菲特將1000萬美元現金及其全部伯克希爾·哈撒韋股票捐贈給巴菲特家族基金會，該基金會將由他的三個子女霍華德、蘇珊和彼得管理。他在遺囑中表示，他的「總體傾向」是在他去世後20年內將該基金會的全部資產分配完畢。截至週五，巴菲特的遺產中持有價值1530億美元的伯克希爾·哈撒韋股票。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I tell the three children that it is theirs and it’s their responsibility to get it done well,” Mr. Buffett said in an interview in July with Ms. Quick about his decision to leave his money to his children, rather than the Gates Foundation, as he had originally envisioned.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><span>「我告訴三個孩子，這是他們的，把這件事辦好是他們的責任，」巴菲特今年7月在接受奎克採訪、談及決定將錢留給子女而非最初設想的蓋茲基金會時說。</span></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Peter Buffett wrote about the responsibility to efficiently use the money his father left him and his siblings in an opinion story shortly after his father’s passing.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><span>父親去世後不久，彼得·巴菲特在一篇觀點文章中寫到了有效利用父親留給他和兄弟姐妹的這筆資金的責任。</span></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Too many with wealth want their legacy to last as opposed to their wealth creating options for others,” Peter Buffett wrote. “Now nearly all of my father’s estate will be returned to the society that allowed him to do what he loved.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「太多擁有財富的人希望自己的遺產長存，而不是讓財富為他人鋪路<span>，」彼得·巴菲特寫道。「如今，我父親幾乎全部的遺產都將歸還給社會</span>，正是這個社會讓他得以做自己熱愛的事。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The will leaves $100,000 to each Berkshire Hathaway employee who did work traditionally performed at its 14th floor headquarters in Omaha, provided they have been working at least three days a week for the company for at least six months. It also leaves $3 million to Debra Bosanek, his longtime assistant.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">所有依傳統在伯克希爾·哈撒韋的奧馬哈14樓總部工作的員工都將得到10萬美元，前提是他們已為公司工作至少六個月且每週至少工作三天。此外，他還留給長期助理黛布拉·博薩內克300萬美元。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Buffett noted in his will that he believed it “desirable that all of my personal files be destroyed, except for those files needed for income tax purposes during such time as needed.” He left some leeway for his daughter to decide what counted as a personal file, but his directive could foreclose more intimate insights into his life.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">巴菲特在遺囑中指出，他認為「銷毀我的所有個人檔案是可取的，但出於所得稅目的需留存的文件除外」。他為女兒留出了一定的裁量空間，以決定哪些文件屬於個人檔案，但他的這一指示可能會使外界無從更深入地了解他的生活。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">His will also reflected his trademark investing style. As to the trust set up for his wife, Mr. Buffett recommended that 90 percent of it be invested in “one or more low-cost S&amp;P 500 index funds,” and the balance in short-term U.S. government securities.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">他的遺囑也體現了他標誌性的投資風格。對於為妻子設立的信託基金，巴菲特建議將其中90%投資於「一隻或多隻低成本標普500指數基金」，其餘部分則投資於短期美國政府證券。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><div class="css-53u6y8" data-poster=""><p class="cn-p">Jeff Sommer對本文有報導貢獻。</p><p class="cn-p">Lauren Hirsch是《紐約時報》記者，報導華爾街和華盛頓的交易及其推手。</p><p class="cn-p">翻譯：經雷</p><div class="" data-poster=""><br/></div></div></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/business/20261216/warren-buffett-will-beneficiaries/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>
