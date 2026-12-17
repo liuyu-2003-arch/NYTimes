@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>「沒必要當炮灰」 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">「沒必要當炮灰」</h1>
+    <h2 class="en-headline">Cut Off From Nvidia, China’s A.I. Companies Fear Becoming ‘Cannon Fodder’</h2>
+    <div class="meta-line">袁莉 <span style="margin: 0 8px;">•</span> 2026-12-17</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo small-span-photo"><img alt="" height="1024" src="https://static01.nyt.com/images/2026/12/16/business/16biz-nw-chips/16biz-nw-chips-jumbo.jpg" width="717"/><figcaption><span></span> <cite>Dongyan Xu</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">This month, a handful of Chinese A.I. start-up founders, who were in Singapore for business, got together for cold beer in a former Catholic convent, a white colonial-style landmark.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">本月，幾名赴新加坡出差的中國人工智慧初創公司創始人聚在一座白色的殖民風格地標建築——一處前天主教修道院裡，喝著冰啤酒。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">One founder had a piece of advice for everyone. If you can get your hands on a server equipped with Nvidia’s B300 chips, he said, “grab it.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">一位創始人給了所有人一條建議。他說，如果能弄到一台配備英偉達B300晶片的伺服器，「一定拿下。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The server sells at about half a million dollars outside China. Its market price inside the country hit $3.2 million in early December, according to two founders. The profits, they joked, would rival those of drug trafficking.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這種伺服器在中國境外的售價約為50萬美元。據兩位創始人稱，12月初，其中國國內市場價格達到320萬美元。他們開玩笑說，這利潤堪比販毒。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Washington has long restricted sales to China of some of Nvidia’s most powerful chips, including the B300, to limit the country’s ability to develop the next generation of A.I. models. Yet servers equipped with those chips are sold on China’s black market, and Chinese companies have rented computing power from overseas data centers.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">華盛頓長期以來一直限制向中國出售包括B300在內的部分英偉達最強大晶片，以制約中國開發下一代人工智慧模型的能力。然而，配備這些晶片的伺服器在中國黑市有售，中國企業還在海外數據中心租用算力。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In November, Washington tightened controls on both routes, following revelations that Nvidia’s chief executive, Jensen Huang, had an affair with a woman suspected of being a Chinese intelligence asset, an allegation China denies. The new rule aims to plug a loophole allowing Chinese firms to legally access the chips by renting them from data centers in Southeast Asia and elsewhere.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><span>11月，在英偉達首席執行官黃仁勛被曝與一名疑似中國情報</span>線人（中國否認了這一指控）的女性有婚外情後，華盛頓收緊了對上述兩條管道的管控。新規旨在堵住一個漏洞，此前中國企業利用這一漏洞，得以通過從東南亞及其他地區的數據中心租用這些晶片，合法地獲取它們。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In conversations with a dozen Chinese A.I. entrepreneurs across Asia, I heard why Chinese companies were willing to pay so much for advanced American chips, why replacing them with Chinese alternatives would be so difficult, and what losing access to Nvidia chips and overseas computing power would mean for their companies and Chinese A.I.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在與亞洲各地十餘位中國人工智慧創業者的交談中，我聽到了為什麼中國企業願意為美國先進晶片支付這麼多錢、為什麼用中國替代品取而代之會如此困難，以及失去獲取英偉達晶片和海外算力的途徑對他們的公司和中國人工智慧意味著什麼。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“It sets everyone back in China,” Martin Lau, president of the tech giant Tencent, told analysts in an earnings call last month. The restrictions reduce advanced computing capacity across China, he said, and probably mean it will take Tencent longer to develop its next A.I. model.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「這讓中國的所有人都倒退了，」科技巨頭騰訊的總裁劉熾平上個月在財報電話會議上對分析師表示。他說，這些限制措施減少了全中國的先進算力，而且可能意味著騰訊開發下一個人工智慧模型需要更長時間。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The entrepreneurs I spoke with described a growing struggle to obtain Nvidia hardware, which they considered superior to Chinese chips. The ones who had tried Chinese alternatives said that though the chips could cost less upfront they often broke down, and that getting their A.I. software to run on the chips was a hassle. Suppliers of the more capable Chinese chips also cannot manufacture enough to meet the demand.The United States and China have been locked in a race for A.I. supremacy. When DeepSeek released its R1 model in January 2025, it showed that a Chinese model could match the capabilities of America’s most advanced A.I. models with much less computing power. Nvidia’s stock prices plunged 17 percent in a day. Silicon Valley thought China was nipping at its heels and would soon surpass the United States.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><span>與我交談過的創業者描述了獲取英偉達硬件日益艱難的處境，他們認為英偉達硬件優於中國晶片。試用過中國替代品的人表示，雖然這些晶片前期成本可能更低，但經常出故障，而且讓他們的人工智慧軟體在這些晶片上運行也是一件麻煩事。性能較強的中國晶片的供應商也無法生產出足夠的產品來滿足需求。美國和中國一直處於人工智能霸權之爭中。2025年1月DeepSeek發布</span>的R1模型，展示了中國模型能夠以少得多的算力媲美美國最先進人工智慧模型的能力。英偉達股價單日暴跌17%。矽谷當時認為中國正緊追不捨，很快就會超越美國。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The loudest voice of this thinking was probably Mr. Huang, who said China was “nanoseconds behind” and would win the A.I. race.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">持有這一觀點的人中，聲音最響亮的或許是黃仁勛，他曾表示中國「落後幾納秒」，並將贏得人工智慧競賽。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But it hasn’t turned out that way.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但事態並未如此發展。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">For many everyday tasks, these executives told me, Chinese models can feel close to their American counterparts. The difference is more apparent on difficult tasks such as writing complex code.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這些高管告訴我，在許多日常任務中，中國模型的表現感覺與美國同類產品接近。在編寫複雜代碼等困難任務上，差距更為明顯。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">All the entrepreneurs I spoke with requested anonymity because they didn’t want to attract attention from Beijing or Washington.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">與我交談的所有創業者都要求匿名，因為他們不想引起北京或華盛頓的注意。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The big bottleneck for the Chinese A.I. industry is computing power. Even Liang Wenfeng, a DeepSeek founder, said so in an internal speech in June that was circulated widely in China and reported by state media. “A lot of times we knew the direction and we knew how to train,” he said. “The real constraint is resources, especially computing resources.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國人工智慧行業面臨的重大瓶頸是算力。就連DeepSeek創始人之一梁文鋒今年6月在一次內部講話中也如此表示——該講話在<span>中國廣泛流傳並被官方媒體報導。「</span>很多時候，我們知道方向，也知道應該怎麼訓練，」他說。「真正限制我們的就是資源，尤其是算力資源。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">That’s why Chinese companies are eager to get a hold of Nvidia chips and gain access to overseas data centers. They are also experimenting with Chinese chips. Some companies have tried compensating for deficiencies of the chips by combining them in greater numbers. But making 10 chips do the work of one is different from making 100,000 do the work of 10,000, said an executive who develops A.I. applications for businesses. Getting all those chips to communicate efficiently poses a difficult engineering problem, he said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">正因如此，中國企業才急於弄到英偉達晶片並獲取海外數據中心的訪問權限。它們也在試驗中國晶片。一些公司試圖通過組合更多數量的晶片來彌補晶片的不足。但一位為企業開發人工智慧應用的高管表示，讓10塊晶片乾一塊晶片的活，與讓10萬塊晶片乾1萬塊晶片的活是不同的。他說，讓所有這些晶片高效通信構成了一個困難的工程問題。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">He said he was encouraged by DeepSeek’s recent release of software for running one of its A.I. models on Huawei chips, which he saw as a step toward making better use of Chinese chips and building a domestic A.I. software ecosystem.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">他表示，DeepSeek近期發布了用於在華為晶片上運行其一款人工智慧模型的軟體，這令他感到鼓舞；他認為這是朝著更好地利用中國晶片、構建本土人工智慧軟體生態系統邁出的一步。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">To save costs, some companies are splitting the work of running A.I. models between Nvidia and Chinese chips, said the executive. The arrangement lets them use Nvidia chips to read and interpret the queries, the more complex part of the task, while using domestic chips to generate answers.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這位高管說，為了節省成本，一些公司正在將運行人工智慧模型的工作分拆給英偉達晶片和中國晶片共同承擔。這種安排使它們能夠用英偉達晶片來讀取和理解查詢——這是任務中更複雜的部分——同時用國產晶片來生成答案。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Another entrepreneur, whose businesses include brokering A.I. model access and operating computing infrastructure, expected several difficult years ahead for his industry. Chinese chips might reach Nvidia’s current performance in three to five years, he predicted, by which time Nvidia will have advanced further. Resolving China’s manufacturing constraints could take a decade or two, he said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">另一位業務涵蓋人工智慧模型接入代理和算力基礎設施運營的創業者預計，他所在的行業未來幾年將面臨艱難時期。他預測，中國晶片可能在三到五年內達到英偉達目前的性能水平，屆時英偉達將已經進一步取得進展。他說，解決中國的製造制約可能需要一二十年時間。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Like most other founders, he believes American restrictions will push China toward greater and faster chip independence. But he does not want his company to have to rely on inferior chips in the meantime. He said his firm would not touch domestic chips without government subsidies.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">與大多數其他創始人一樣，他認為美國的限制將推動中國更快、更大程度地實現晶片自主。但他不希望自己的公司在此期間不得不依賴性能較差的晶片。他表示，如果沒有政府補貼，他的公司不會碰國產晶片。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“We don’t need to become cannon fodder or steppingstones for the advancement of Chinese-made chips,” he said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我們沒必要為了國產晶片的進步去當炮灰或墊腳石，」他說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Most of the founders I spoke with thought highly of Mr. Huang, who, in his recent congressional hearings, continued to argue in favor of allowing some U.S. chip sales to China rather than enforcing broad bans. They had little good to say about Dario Amodei, the chief executive of Anthropic, who has advocated restricting China’s access to advanced American chips and A.I. models for national security reasons.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">與我交談過的大多數創始人都對黃仁勛評價頗高——在最近的國會聽證會上，黃仁勛繼續主張允許向中國出售部分美國晶片，而不是實施廣泛禁令。對於Anthropic首席執行官達里奧·阿莫迪，他們幾乎沒有什麼好話——阿莫迪曾以國家安全為由主張限制中國獲取美國先進晶片和人工智慧模型。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Chinese firms rely heavily on American A.I. models to develop their own. One executive who works with large Chinese tech companies said the firms spent hundreds of millions of dollars or more on access to those models. One use is distillation, a process for developers to use data generated by a more capable model to train their own at a fraction of the cost.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國企業在開發自身模型時高度依賴美國人工智慧模型。一位與中國大型科技公司合作的高管表示，這些公司為獲取這些模型的使用權花費了數億美元甚至<span>更多。其中一種用途是蒸餾，即開發者利用性能更強的模型生成的數據，以</span>低得多的成本訓練自己的模型。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Anthropic and OpenAI have tightened restrictions on access and usage tied to China and taken steps to curb distillation. U.S. security agencies, lawmakers and A.I. labs frame industrial-scale model distillation as a direct threat to military superiority, cybersecurity and export controls.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><span>Anthropic和OpenAI已收緊與中國相關的訪問和使用限制，並採取措施遏制蒸餾行為。美國安全機構、議員和人工智慧實驗室將工業規模的模型蒸餾界定為對軍事優勢、網路安全和出口管制的直接威脅。</span></div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid4","adv":""}' id="medium-rectangle-ad-3"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/business_4__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Tightened restrictions by Anthropic and OpenAI this year have effectively slowed down new Chinese model releases, said several of the executives I talked to.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">與我交談過的幾位高管表示，Anthropic和OpenAI今年收緊限制，有效地減緩了中國新模型的發布速度。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In these conversations, what struck me was how much these entrepreneurs have tempered their ambitions. Many had once hoped to build companies that could compete with American tech giants, drawing on American technology and capital as well as on Chinese talent and customers. Now they feel hemmed in on all sides.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在這些交談中，令我觸動的是這些創業者的雄心收斂了多少。許多人曾經希望藉助美國的技術和資本以及中國的人才和客戶打造出能夠與美國科技巨頭抗衡的公司。如今，他們感到四面受困。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Their relationship with Beijing is a fraught one. They have lived through its crackdowns on tech companies that offer ride-sharing, e-commerce, social media, online education and other services; seen fellow entrepreneurs disappear or go to jail; and watched companies get wiped out overnight. But they also eagerly seek government funding, subsidies and contracts. On the other side, they feel Washington sees them as a threat because their business interests are aligned with Beijing and they cannot easily say no if their government asks them to conduct censorship or surveillance.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">他們與北京的關係並不融洽。他們經歷過政府對網約車、電子商務、社群媒體、在線教育和其他服務領域科技公司的整頓；目睹過同行創業者失蹤或入獄；看到過公司在一夜之間覆滅。但他們也熱切尋求政府的資金、補貼和合同。另一方面，他們感到華盛頓將他們視為威脅，因為他們的商業利益與北京一致，且如果本國政府要求他們進行審查或監控，他們很難說不。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Over coffee in Singapore, I asked an entrepreneur how he felt about the new restrictions. “We Chinese are pragmatic,” he said. “We don’t get emotional.” After a brief pause he added: “Of course we do. But what can we do?”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在新加坡喝咖啡時，我問一位創業者對新限制有何感受。「我們中國人很務實，」他說。「我們不會情緒化。」短暫停頓後，他補充道：「我們當然會有情緒。但我們能怎麼辦呢？」</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><span><p class="cn-p">袁莉為《紐約時報》撰寫「新新世界」專欄，專注中國及亞洲科技、商業和政治交叉議題。</p><div class="" data-poster=""></div></span></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/business/20261217/china-nvidia-ai-chips/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>
