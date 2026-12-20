@@ -5,6 +5,7 @@ import html
 import json
 import shutil
 import tempfile
+import time
 from bs4 import BeautifulSoup
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -21,6 +22,14 @@ ARTICLES_DIR = 'articles'
 JSON_DB_FILE = 'articles.json'
 HOME_URL = "https://nytimes.324893.xyz"
 ARTICLE_BODY_SELECTOR = ".article-body, section[name='articleBody'], article, main"
+
+# The site sometimes never finishes loading third-party resources (ads, trackers),
+# which made Selenium wait forever on the "load" event. Use the eager strategy so
+# navigation returns after DOMContentLoaded, and retry stalled navigations.
+PAGE_LOAD_TIMEOUT = 60
+HOMEPAGE_ATTEMPTS = 3
+HOMEPAGE_RETRY_DELAY = 8
+ARTICLE_ATTEMPTS = 2
 
 # [重要] 设为 True 会强制重新下载并覆盖所有文章（建议设为 True 运行一次以修复现有文章的重复问题）
 FORCE_UPDATE = os.getenv('FORCE_UPDATE', 'False') == 'True'
@@ -53,6 +62,7 @@ def get_driver():
     chrome_options.add_argument("--disable-blink-features=AutomationControlled")
     chrome_options.add_experimental_option("excludeSwitches", ["enable-automation"])
     chrome_options.add_experimental_option('useAutomationExtension', False)
+    chrome_options.page_load_strategy = 'eager'
 
     try:
         driver_path = shutil.which('chromedriver')
@@ -60,10 +70,20 @@ def get_driver():
             driver_path = ChromeDriverManager().install()
         service = Service(driver_path)
         driver = webdriver.Chrome(service=service, options=chrome_options)
+        driver.set_page_load_timeout(PAGE_LOAD_TIMEOUT)
         return driver
     except Exception as e:
         print(f"Error initializing ChromeDriver: {e}")
         return None
+
+
+def wait_until_dom_ready(driver, timeout):
+    """With the eager strategy readyState stays 'interactive' while slow resources load."""
+    WebDriverWait(driver, timeout).until(
+        lambda current: current.execute_script(
+            "return document.readyState === 'interactive' || document.readyState === 'complete'"
+        )
+    )
 
 
 def load_template():
@@ -195,16 +215,40 @@ def rebuild_json_index():
 def scrape_nytimes():
     os.makedirs(ARTICLES_DIR, exist_ok=True)
     template_content = load_template()
-    if not template_content: return
+    if not template_content:
+        raise SystemExit(f"Template file '{TEMPLATE_FILE}' not found")
 
-    driver = get_driver()
-    if not driver: return
+    last_error = None
+    for attempt in range(1, HOMEPAGE_ATTEMPTS + 1):
+        print(f"[RUN] Scrape attempt {attempt}/{HOMEPAGE_ATTEMPTS}")
+        driver = get_driver()
+        if not driver:
+            last_error = RuntimeError("Error initializing ChromeDriver")
+            print(f"[RETRY] Chrome initialization failed (attempt {attempt}/{HOMEPAGE_ATTEMPTS})")
+        else:
+            try:
+                scrape_loaded_site(driver, template_content)
+                last_error = None
+                break
+            except Exception as e:
+                last_error = e
+                print(f"[RETRY] Scrape attempt {attempt}/{HOMEPAGE_ATTEMPTS} failed: {type(e).__name__}: {e}")
+            finally:
+                try:
+                    driver.quit()
+                except Exception:
+                    pass
+                rebuild_json_index()
 
-    try:
-        scrape_loaded_site(driver, template_content)
-    finally:
-        driver.quit()
-        rebuild_json_index()
+        if attempt < HOMEPAGE_ATTEMPTS:
+            wait_seconds = HOMEPAGE_RETRY_DELAY * attempt
+            print(f"[RETRY] Waiting {wait_seconds}s before trying again...")
+            time.sleep(wait_seconds)
+
+    if last_error is not None:
+        raise SystemExit(
+            f"Scrape failed after {HOMEPAGE_ATTEMPTS} attempts: {type(last_error).__name__}: {last_error}"
+        )
 
 
 def scrape_loaded_site(driver, template_content):
@@ -215,11 +259,7 @@ def scrape_loaded_site(driver, template_content):
 
     print(f"Fetching homepage: {homepage_url}")
     driver.get(homepage_url)
-    WebDriverWait(driver, 15).until(
-        lambda current: current.execute_script(
-            "return document.readyState === 'complete'"
-        )
-    )
+    wait_until_dom_ready(driver, 15)
     homepage_html = driver.page_source
 
     soup = BeautifulSoup(homepage_html, 'html.parser')
@@ -265,90 +305,99 @@ def scrape_loaded_site(driver, template_content):
 
         print(f"\n[DOWNLOADING] {title_hint}")
         bilingual_url = f"{clean_url}/zh-hant/dual/"
-        try:
-            driver.get(bilingual_url)
-            WebDriverWait(driver, 20).until(
-                lambda current: current.execute_script(
-                    "return document.readyState === 'complete'"
+        last_article_error = None
+        for attempt in range(1, ARTICLE_ATTEMPTS + 1):
+            try:
+                driver.get(bilingual_url)
+                wait_until_dom_ready(driver, 20)
+                WebDriverWait(driver, 20).until(
+                    EC.presence_of_element_located(
+                        (By.CSS_SELECTOR, ARTICLE_BODY_SELECTOR)
+                    )
                 )
-            )
-            WebDriverWait(driver, 20).until(
-                EC.presence_of_element_located(
-                    (By.CSS_SELECTOR, ARTICLE_BODY_SELECTOR)
-                )
-            )
 
-            if not is_valid_content(driver.page_source):
-                print("  -> Page invalid.")
-                continue
+                if not is_valid_content(driver.page_source):
+                    print("  -> Page invalid.")
+                    last_article_error = None
+                    break
 
-            article_soup = BeautifulSoup(driver.page_source, 'html.parser')
-            article_body = article_soup.find('div', class_='article-body') or \
-                           article_soup.find('section', attrs={'name': 'articleBody'}) or \
-                           article_soup.find('article') or \
-                           article_soup.find('main')
+                article_soup = BeautifulSoup(driver.page_source, 'html.parser')
+                article_body = article_soup.find('div', class_='article-body') or \
+                               article_soup.find('section', attrs={'name': 'articleBody'}) or \
+                               article_soup.find('article') or \
+                               article_soup.find('main')
 
-            if article_body and is_valid_content(article_body):
-                author_str = extract_author(article_soup)
-                final_cn = title_hint
-                final_en = ""
+                if article_body and is_valid_content(article_body):
+                    author_str = extract_author(article_soup)
+                    final_cn = title_hint
+                    final_en = ""
 
-                h1_en = article_soup.find('h1', class_='en-title') or article_soup.find('h1', class_='en-headline')
-                if h1_en: final_en = clean_text(h1_en.text)
+                    h1_en = article_soup.find('h1', class_='en-title') or article_soup.find('h1', class_='en-headline')
+                    if h1_en: final_en = clean_text(h1_en.text)
 
-                if not final_en:
-                    parts = re.split(r'\s+[-–—]\s+', driver.title or '')
-                    for p in parts:
-                        p = clean_text(p)
-                        if re.match(r'^[A-Za-z0-9\s:,\.\-\?\'"’]+$', p) and not is_brand_name(p):
-                            final_en = p
-                            break
+                    if not final_en:
+                        parts = re.split(r'\s+[-–—]\s+', driver.title or '')
+                        for p in parts:
+                            p = clean_text(p)
+                            if re.match(r'^[A-Za-z0-9\s:,\.\-\?\'"’]+$', p) and not is_brand_name(p):
+                                final_en = p
+                                break
 
-                target_elements = article_body.find_all('p') + article_body.find_all('div', class_='article-paragraph')
-                for tag in target_elements:
-                    txt = tag.get_text().strip()
-                    if not txt: continue
-                    if re.search(r'[\u4e00-\u9fff]', txt):
-                        tag['class'] = tag.get('class', []) + ['cn-p']
-                    else:
-                        tag['class'] = tag.get('class', []) + ['en-p']
+                    target_elements = article_body.find_all('p') + article_body.find_all('div', class_='article-paragraph')
+                    for tag in target_elements:
+                        txt = tag.get_text().strip()
+                        if not txt: continue
+                        if re.search(r'[\u4e00-\u9fff]', txt):
+                            tag['class'] = tag.get('class', []) + ['cn-p']
+                        else:
+                            tag['class'] = tag.get('class', []) + ['en-p']
 
-                # --- 增强的清理逻辑 (Anti-Duplication) ---
-                # 1. 移除链接
-                for link in article_body.find_all('a'): link.unwrap()
+                    # --- 增强的清理逻辑 (Anti-Duplication) ---
+                    # 1. 移除链接
+                    for link in article_body.find_all('a'): link.unwrap()
 
-                # 2. 移除所有标题标签 (避免正文中出现原网页的大标题)
-                for tag in article_body.find_all(['h1', 'h2', 'h3', 'header']): tag.decompose()
+                    # 2. 移除所有标题标签 (避免正文中出现原网页的大标题)
+                    for tag in article_body.find_all(['h1', 'h2', 'h3', 'header']): tag.decompose()
 
-                # 3. 移除作者标签 (address)
-                for tag in article_body.find_all('address'): tag.decompose()
+                    # 3. 移除作者标签 (address)
+                    for tag in article_body.find_all('address'): tag.decompose()
 
-                # 4. 移除常见的元数据容器
-                for tag in article_body.find_all(class_=re.compile(r'byline|timestamp|date|meta|article-header')):
-                    tag.decompose()
+                    # 4. 移除常见的元数据容器
+                    for tag in article_body.find_all(class_=re.compile(r'byline|timestamp|date|meta|article-header')):
+                        tag.decompose()
 
-                # 5. 清理垃圾文本
-                trash_texts = ["翻譯：紐約時報中文網", "點擊查看本文英文版", "点击查看本文英文版"]
-                for trash in trash_texts:
-                    for ft in article_body.find_all(string=re.compile(re.escape(trash))):
-                        if ft.parent: ft.parent.decompose()
+                    # 5. 清理垃圾文本
+                    trash_texts = ["翻譯：紐約時報中文網", "點擊查看本文英文版", "点击查看本文英文版"]
+                    for trash in trash_texts:
+                        for ft in article_body.find_all(string=re.compile(re.escape(trash))):
+                            if ft.parent: ft.parent.decompose()
 
-                safe_cn = html.escape(final_cn)
-                safe_en = html.escape(final_en)
-                safe_auth = html.escape(author_str)
+                    safe_cn = html.escape(final_cn)
+                    safe_en = html.escape(final_en)
+                    safe_auth = html.escape(author_str)
 
-                full_html = template_content.replace('{{cn_title}}', safe_cn) \
-                    .replace('{{en_title}}', safe_en) \
-                    .replace('{{author}}', safe_auth) \
-                    .replace('{{date}}', article_date) \
-                    .replace('{{content}}', str(article_body)) \
-                    .replace('{{url}}', bilingual_url)
+                    full_html = template_content.replace('{{cn_title}}', safe_cn) \
+                        .replace('{{en_title}}', safe_en) \
+                        .replace('{{author}}', safe_auth) \
+                        .replace('{{date}}', article_date) \
+                        .replace('{{content}}', str(article_body)) \
+                        .replace('{{url}}', bilingual_url)
 
-                atomic_write_text(local_filepath, full_html)
-                print(f"  -> Saved to {article_folder}/{local_filename}")
+                    atomic_write_text(local_filepath, full_html)
+                    print(f"  -> Saved to {article_folder}/{local_filename}")
+                last_article_error = None
+                break
+            except Exception as e:
+                last_article_error = e
+                if attempt < ARTICLE_ATTEMPTS:
+                    print(f"  -> Attempt {attempt} failed: {e}; retrying...")
+                    time.sleep(2)
 
-        except Exception as e:
-            print(f"  -> Error: {e}")
+        if last_article_error is not None:
+            print(f"  -> Error: {last_article_error}")
+
+    if not unique_links:
+        raise RuntimeError("Homepage returned no article links; refusing to treat the run as successful")
 
 if __name__ == "__main__":
     scrape_nytimes()
