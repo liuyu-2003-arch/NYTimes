@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>紐約民眾送別梁傑財 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">紐約民眾送別梁傑財</h1>
+    <h2 class="en-headline">‘We Are Jacky’ Becomes a Rallying Cry at Funeral for Liang Jiecai</h2>
+    <div class="meta-line">LIAM STACK <span style="margin: 0 8px;">•</span> 2026-12-19</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="" height="700" src="https://static01.nyt.com/images/2026/12/18/multimedia/18met-funeral-ledeall-01-zlkf/18met-funeral-ledeall-01-zlkf-master1050.jpg" width="1050"/><figcaption><span></span> <cite>Lexi Parra/The New York Times</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Hundreds of mourners gathered in Brooklyn on Friday for the somber and emotional funeral of Liang Jiecai, the Chinese immigrant whose killing on a subway platform last month unleashed a politically charged torrent of anger, grief and recriminations.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">週五，數百名悼念者聚集在布魯克林，參加梁傑財的葬禮，現場氣氛肅穆而悲傷。這名中國移民上個月在地鐵站台遇害，引發了一股帶有濃厚政治色彩，交織著憤怒、悲痛和相互指責的浪潮。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Most of those who lined up outside the funeral home did not know Mr. Liang, a 42-year-old chef known as Jacky, but they said they recognized themselves and their families in his immigrant story. Family members, including his 11-year-old son and other relatives, traveled to New York to honor him.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在殯儀館外排隊弔唁的人大多不認識42歲的廚師梁傑財，但他們說，從他的移民經歷中，他們看到了自己和家人的影子。梁傑財11歲的兒子及其他親屬也趕到紐約悼念他。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The killing of Mr. Liang has also ignited a debate about how the justice system should treat minors accused of the worst crimes. It has also amplified longstanding fears about the safety of the subway system and anti-Asian violence. Several times throughout the day on Friday, the streets around the funeral home echoed with chants of “We are Jacky!”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">梁傑財遇害一事還引發了一場關於司法系統應如何對待被控犯下最嚴重罪行的未成年人的爭論。它還加劇了人們長期以來對地鐵系統安全和針對亞裔的暴力行為的擔憂。週五一天之中，殯儀館周圍的街道上多次響起「我們都是Jacky（梁傑財的英文名）！」的呼聲。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I am so heartbroken that his devotion to New York City was repaid with such cruelty,” Mr. Mamdani said of Mr. Liang. The mayor, who delivered a tribute, was one of many elected officials who attended the service, including Gov. Kathy Hochul and the New York attorney general, Letitia James.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「他對紐約的一片赤誠竟換來如此殘酷的回報，這讓我無比心痛，」紐約市長馬姆達尼談到梁傑財時說。他在葬禮上致悼詞，出席葬禮的還有多名民選官員，包括紐約州州長凱西·霍楚爾和紐約州總檢察長萊蒂蒂亞·詹姆斯。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Jacky deserved so much better,” added the mayor. “And I am heartbroken that so many of our Asian American neighbors saw themselves, their families and their deepest fears reflected in the horror of his killing.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「Jacky本該得到好得多的對待，」市長補充道。「同樣讓我心痛的是，我們這麼多亞裔美國人鄰居從他遇害的慘劇中看到了他們自己、他們的家人，以及他們內心最深處的恐懼。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In his eulogy, Mr. Mamdani also shared that Mr. Liang lived his life deeply devoted to his family, an obligation that brought him to America to build a better life.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">馬姆達尼在悼詞中還分享說，梁傑財一生都在為家庭付出，正是這份對家庭的責任把他帶到美國，努力創造更美好的生活。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">And he shared details about Mr. Liang’s life that the public had not heard before, including his love of cooking for friends and family, his appreciation of the $1.50 hot dog at Costco and his efforts to study English despite the long hours he worked.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">他還講述了梁傑財生前一些不為公眾所知的生活細節，包括他喜歡為親朋好友下廚，愛吃Costco售價1.50美元的熱狗，儘管工作時間很長，卻仍努力學習英語。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The crowd that gathered early outside the Wan Shou Funeral Home in southern Brooklyn was overwhelmingly of Asian descent and stood solemnly as a brass band played mournful music. Many said they felt a kinship with Mr. Liang, who worked long hours in a Cantonese restaurant kitchen.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">一早聚集在布魯克林南部萬壽殯儀館外的人中絕大多數是亞裔。他們肅穆地站在那裡，一支銅管樂隊奏著哀樂。許多人表示，他們對在一家粵菜餐廳的廚房裡長時間辛勤工作的梁傑財有一種親切感。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="紐約市長佐蘭·馬姆達尼說，梁傑財懷著過上更好生活的願望來到美國。" data-src="https://static01.nyt.com/images/2026/12/18/multimedia/18met-funeral-ledeall-02-zlkf/18met-funeral-ledeall-02-zlkf-master1050.jpg" src="https://static01.nyt.com/images/2026/12/18/multimedia/18met-funeral-ledeall-02-zlkf/18met-funeral-ledeall-02-zlkf-master1050.jpg"/></div><figcaption><span>紐約市長佐蘭·馬姆達尼說，梁傑財懷著過上更好生活的願望來到美國。</span> <cite>Lexi Parra/The New York Times</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I realized this guy worked hard days,” said John Wong, 65, whose father immigrated from China and worked at a restaurant in Chinatown. “It reminded me of my dad.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我能體會到他每天工作有多辛苦，」65歲的約翰·黃（音）說。他的父親從中國移民美國，曾在唐人街的一家餐館工作。「這讓我想起我父親。」 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Jasmine Bostick, whose parents immigrated to the United States from Haiti, stood nearby with flowers and a handwritten letter for Mr. Liang’s family.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">父母從海地移民美國的賈斯敏·博斯蒂克站在不遠處，手裡拿著鮮花和一封寫給梁傑財家人的親筆信。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“My dad was just like him,” she said, as tears welled in her eyes. Ms. Bostick said she takes the D train most days to and from work, the same subway line on which Mr. Liang was killed. But she did not ride it on the night before Thanksgiving, when Mr. Liang was fatally beaten.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我爸爸就和他一樣，」她說，眼裡湧出了淚水。博斯蒂克表示，她平日上下班大多乘坐D線地鐵，也就是梁傑財遇害時乘坐的那條線路。但在感恩節前夜梁傑財遭到致命毆打的那天晚上，她沒有乘坐D線。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“I should have taken that train,” Ms. Bostick said. “Maybe I could have helped him.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我要是坐了那趟地鐵就好了，」博斯蒂克說。「或許我能幫到他。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">William Tong, the Connecticut attorney general and highest-ranking Asian American elected official in the tristate area, also spoke on Friday.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">康乃狄克州總檢察長、三州地區級別最高的亞裔民選官員湯偉麟也在週五的追悼儀式上發表了講話。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“We are all Jacky, and yes, we are all Jacky’s sons and daughters,” said Mr. Tong, who recounted his own experience growing up as the child of Chinese immigrants who worked in a restaurant.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我們都是Jacky，沒錯，我們也都是Jacky的兒女，」湯偉麟說。他回顧了自己的成長經歷，他的父母是來自中國的移民，也曾在餐廳工作。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“And when I hear people say that, I think, I hope we are,” he said. He added: “I hope we are as strong and as brave as Jacky was.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「聽到大家這麼說時，我就在想，但願吧，」他說。他還表示：「但願我們能像Jacky一樣堅強、勇敢。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Mamdani and other elected officials have navigated fraught political waters since Mr. Liang’s death.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">自梁傑財遇害以來，馬姆達尼和其他民選官員一直面臨棘手的政治局面。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Some, including those in the Asian American community, have called for stronger punishments for the youths accused in the attack, for more police officers to be deployed in the subway and for Mr. Liang’s death to be investigated as a hate crime.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">包括亞裔美國人社區人士在內的一些人呼籲對涉案未成年人施以更嚴厲的懲罰，在地鐵系統部署更多警察，並將梁傑財遇害一事作為仇恨犯罪展開調查。 </div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Gov. Hochul addressed the fears around public safety in the city’s transit system in her remarks outside the funeral on Friday.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">霍楚爾州長週五在殯儀館外講話時，談到了民眾對紐約市公共交通系統治安狀況的擔憂。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“We’re not going to stop working until every single person that steps onto our subway system has a sense of safety and security,” she said. “They do not now.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「我們會繼續努力，直到每一個走進地鐵系統的人都能感到安全、安心，」她說。「目前還沒有做到這一點。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The services began with a public visitation before the officials addressed the crowd outside. A private funeral service for Mr. Liang’s loved ones followed.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">葬禮首先安排了公眾弔唁，隨後官員們在殯儀館外向人群發表講話。之後，梁傑財的親友舉行了私人葬禮儀式。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mourners then accompanied Mr. Liang’s casket through Brooklyn and over the bridge to Staten Island, where he was buried at Moravian Cemetery.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">隨後，悼念者陪同梁傑財的靈柩穿過布魯克林，過橋前往斯塔滕島，他被安葬在摩拉維亞公墓。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Several of Mr. Liang’s relatives from China, including his 11-year-old son, traveled to the United States for the funeral on visas granted by President Trump at Mayor Zohran Mamdani’s request. Mr. Liang’s brother and sister also traveled from Venezuela for the funeral.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">應紐約市長佐蘭·馬姆達尼的請求，川普總統批准向梁傑財在中國的幾名親屬發放簽證，其中包括他11歲的兒子，使他們得以前往美國參加葬禮。梁傑財的哥哥和姐姐也從委內瑞拉趕來參加葬禮。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="週五，許多前來悼念的人表示，梁傑財的經歷讓他們感同身受。" data-src="https://static01.nyt.com/images/2026/12/18/multimedia/18met-funeral-ledeall-03-zlkf/18met-funeral-ledeall-03-zlkf-master1050.jpg" src="https://static01.nyt.com/images/2026/12/18/multimedia/18met-funeral-ledeall-03-zlkf/18met-funeral-ledeall-03-zlkf-master1050.jpg"/></div><figcaption><span>週五，許多前來悼念的人表示，梁傑財的經歷讓他們感同身受。</span> <cite>Lexi Parra/The New York Times</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The attack on Mr. Liang occurred on Nov. 25, the night before Thanksgiving, as he was leaving work. A video of the assault that has been widely viewed online has put a spotlight on subway safety, violence against Asian people and the young age of the accused assailants.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">梁傑財遭襲發生在11月25日感恩節前夜，當時他正下班回家。一段在網上廣泛傳播的襲擊影片引發了人們對地鐵安全、針對亞裔的暴力行為以及涉嫌實施襲擊者年齡之小的關注。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Just before 9:30 p.m., a boy who authorities say was just shy of 13 had an exchange with Mr. Liang on a D train and flipped Mr. Liang’s hat off his head. Video from the incident showed that Mr. Liang sprang up at him and kicked him as the boy threw a punch.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">快到晚上9點半的時候，一名據當局稱尚未年滿13歲的男孩在D線地鐵上與梁傑財發生口角，並打掉了他的帽子。事發時的影片顯示，梁傑財猛地起身沖向男孩，在男孩揮拳時踢了他一腳。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid4","adv":""}' id="medium-rectangle-ad-3"><small>廣告</small></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">A 15-year-old girl and a 17-year-old boy who were with the younger boy moved toward Mr. Liang, the video showed. Mr. Liang swung at the 17-year-old, knocking the girl onto the subway seat, and ran off the train at the Fort Hamilton Parkway station.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">影片顯示，與這名男孩同行的一名15歲女孩和一名17歲男孩向梁傑財靠近。梁傑財向17歲的男孩揮拳，撞倒了那名女孩，使她跌坐在地鐵座位上，隨後在漢彌爾頓堡公園大道站跑下地鐵。 </div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The video showed the 17-year-old and the younger boy following him onto the platform, where they knocked Mr. Liang to the ground and punched and kicked him. The younger boy then stomped on his neck.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">影片顯示，17歲的男孩和那名年紀較小的男孩追到站台上，將梁傑財打倒在地，對他拳打腳踢。隨後，年紀較小的男孩用腳踩踏他的頸部。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Liang died a little more than a week later, on Dec. 4, his family said. His death was ruled a homicide the next day.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">梁傑財的家人說，一個多星期後，他於12月4日去世。次日，他的死亡被認定為他殺。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The 17-year-old, Naizaya Gaddist, and the other boy, now 13, have been charged with second-degree murder. The 15-year-old girl, who is not accused of participating in the fatal beating, has been charged with three misdemeanors, including attempted assault and menacing. A judge on Thursday ordered her to be released from detention while her case proceeds.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">17歲的奈扎亞·加迪斯特和現已年滿13歲的另一名男孩均被控二級謀殺。那名15歲女孩並未被指控參與致命毆打，她面臨包括襲擊未遂和恐嚇在內的三項輕罪指控。週四，一名法官下令釋放這名女孩，等待案件繼續審理。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><div class="css-53u6y8" data-poster=""><p class="cn-p">Miles G. Cohen、Mihir Zaveri、Claire Fahy、Andrea Barnes、Ishani Desai、Emma G. Fitzsimmons和Viola Zhou對本文有報導貢獻。</p><div class="css-1i6tsou" data-poster=""><div class="css-hsn83p eqi4ubu0" data-poster=""><div class="" data-poster=""><p class="cn-p">Liam Stack是《紐約時報》記者，報導紐約市的文化與政治議題。</p></div></div></div><div class="" data-poster=""><br/></div></div></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/usa/20261219/jacky-liang-funeral-service/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>
