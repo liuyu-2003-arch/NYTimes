@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新疆MERS病例引發擔憂 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">新疆MERS病例引發擔憂</h1>
+    <h2 class="en-headline">What to Know About the Mysterious New Coronavirus Cases in China</h2>
+    <div class="meta-line">郭莉莉 <span style="margin: 0 8px;">•</span> 2026-12-23</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="週四，中國新疆首府烏魯木齊確診了三例中東呼吸綜合症（通常簡稱MERS）病例。" height="700" src="https://static01.nyt.com/images/2026/12/22/world/22china-virus/22china-virus-master1050.jpg" width="1050"/><figcaption><span>週四，中國新疆首府烏魯木齊確診了三例中東呼吸綜合症（通常簡稱MERS）病例。</span> <cite>VCG, via Getty Images</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The Chinese health authorities are working to unravel the mystery of a deadly coronavirus that has emerged and spread in the northwestern region of Xinjiang, killing one person and sickening two others.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國衛生部門正在努力揭開一種致命冠狀病毒的謎團。該病毒在西北部的新疆地區出現並傳播，造成一人死亡、另有兩人患病。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Although only three people have been known to contract the virus, Middle East Respiratory Syndrome, and the chances of a broader outbreak appear to be low, health authorities inside and outside the country are worried because of its deadly nature.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">儘管目前已知只有三人感染了這種名為「中東呼吸綜合症」的病毒，且發生更大規模暴發的可能性似乎很低，但由於其致命性，國內外衛生部門均感到擔憂。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The World Health Organization said that no additional cases have been found among almost 400 people who had been in contact with the infected patients. But the unexplained emergence of the disease known commonly as MERS, which is not endemic to China, means more investigation is needed, health experts said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">世界衛生組織表示，在與感染患者有過接觸的近400人中，尚未發現新增病例。但衛生專家表示，這種通常被稱為MERS的疾病並非中國的地方性流行病，其出現原因不明，意味著需要展開更多調查。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The disease’s fatality rate is higher than that of Covid and severe acute respiratory syndrome, or SARS, which killed more than 300 people in China during an outbreak in 2003. Yanzhong Huang, a senior fellow for global health at the Council on Foreign Relations, said, “I don’t want to be alarmist. But you have something unusual here,” noting that these are the first cases of MERS in China that do not appear to be linked to individuals who had traveled abroad.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">該疾病的病死率高於新冠病毒和嚴重急性呼吸綜合症(SARS)，後者在2003年暴發期間曾導致中國300多人死亡。美國外交關係委員會全球衛生高級研究員黃嚴忠表示：「我不想危言聳聽。但這裡確實出現了不尋常的情況。」他指出，這是中國首次出現似乎與出國人員無關的MERS病例。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Here’s what you need to know about the MERS virus and the reaction to it.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">以下是關於MERS病毒及各方反應的已知信息。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">What happened?</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><b>發生了什麼？</b></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The three cases in Urumqi, the capital of Xinjiang, were confirmed as MERS on Thursday, according to a statement from the Urumqi Center for Disease Control and Prevention.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">根據烏魯木齊市疾病預防控制中心發布的聲明，新疆首府烏魯木齊的三例病例於週四被確診為MERS。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Reached by phone, a representative at the Urumqi C.D.C. did not respond to requests for comment and referred all questions to its statement. China’s National Health Commission did not answer repeated phone calls.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">記者通過電話聯繫到烏魯木齊市疾控中心的一名代表，對方未回應置評請求，並稱所有問題請參考該中心的聲明。中國國家衛生健康委員會多次電話無人接聽。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Most cases of the virus, which was first detected in Saudi Arabia in 2012, have been reported in the Middle East or involved patients who traveled to the region. Previously, China’s only reported case was a traveler in 2015 from South Korea, where that year nearly 200 people were infected and more than 30 died in a hospital-linked outbreak.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">該病毒於2012年在沙烏地阿拉伯首次被發現，大多數病例報告在中東地區，或涉及曾前往該地區旅行的患者。此前，中國唯一報告的病例是2015年一名來自韓國的旅客；當年韓國曾發生一起與醫院相關的疫情，近200人感染，30多人死亡。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The disease is primarily spread through contact with infected dromedary, or one-hump camels, but there have also been cases of human-to-human transmission. Yet the three patients in China had not been outside of Urumqi in the 14 days before they developed symptoms, nor had they been exposed to camels, according to the W.H.O., which cited the Chinese authorities.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">該疾病主要通過接觸受感染的單峰駱駝傳播，但也曾出現人傳人的病例。然而，據世衛組織援引中國當局的消息稱，中國這三名患者在出現癥狀前的14天內均未離開過烏魯木齊，也未曾接觸過駱駝。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The W.H.O. also said that there was no epidemiological link between the three patients, meaning that they had not interacted or visited the same place. Mr. Huang noted that these were the first cases of MERS in China that did not appear to be linked to individuals who had traveled abroad.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">世衛組織還表示，這三名患者之間不存在流行病學關聯，意味著他們沒有過互動，也沒有去過同一個地方。黃嚴忠指出，這是中國首次出現似乎與出國人員無關的MERS病例。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Public health experts said that identifying the source of the infections is critical to making sure the disease does not spread further.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">公共衛生專家表示，查明感染源對於確保疾病不會進一步傳播至關重要。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Right now we don’t know what is happening in Xinjiang. Whether it’s actually acquired from humans or acquired from animals,” said Leo Poon, a virologist and public health expert at the University of Hong Kong. He added that, “We need to make sure that there are no ongoing human-to-human transmissions,” he said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「目前我們不知道新疆發生了什麼。不知道這究竟是人傳人，還是由動物傳染給人的，」香港大學病毒學家兼公共衛生專家潘烈文說。他還說：「我們需要確保目前沒有持續的人傳人現象。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Few details have been released about the three patients and coverage of the cases has been limited in China’s tightly controlled media. How China responds is being closely watched, because Beijing was criticized over a lack of transparency during the Covid pandemic and for initially trying to cover up the 2003 outbreak.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">關於這三名患者的細節披露極少，中國受嚴格控制的媒體對這些病例的報導也十分有限。中國的應對方式正受到密切關注，因為北京曾在新冠疫情期間因缺乏透明度而受到批評，且在2003年SARS疫情初期曾試圖掩蓋真相。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">What is known about the patients?</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><b>關於患者有哪些已知信息？</b></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Among the three cases, a 79-year-old woman died of multiple organ failure on Dec. 2 after she was admitted on Nov. 19 for symptoms of cough and fever; a 54-year-old man had recovered; and an 83-year-old woman’s condition had improved, but she remained hospitalized and was receiving treatment as of Dec. 20, according to the W.H.O.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">根據世衛組織的說法，在這三例病例中，一名79歲女性因咳嗽和發燒癥狀於11月19日入院，後於12月2日因多器官衰竭死亡；一名54歲男性已經康復；一名83歲女性病情有所好轉，但截至12月20日仍住院接受治療。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The two women were treated at the same hospital, but were on different floors and not treated by the same staff, the W.H.O. said. The health organization said it was asking the Chinese authorities for more details about where the three people might have sought medical help before their infections were confirmed.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">世衛組織表示，這兩名女性在同一家醫院接受治療，但位於不同樓層，且並非由同一批醫護人員診治。該衛生組織表示，正在向中國當局詢問更多細節，以了解這三人在確診感染前可能曾在何處就醫。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The Chinese health authorities have not released any additional details about the patients that could help establish how the virus spread, such as the patients’ occupations, recent travel history or where they live in Urumqi.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國衛生部門尚未公布任何有助於查明病毒傳播途徑的患者詳細信息，例如患者的職業、近期旅行史或他們在烏魯木齊的居住地。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Dr. Poon said that information about the daily movements of these patients would help the authorities be more strategic in their investigation, allowing them to take environmental and animal samples that could help determine the origins of the virus.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">潘烈文表示，了解這些患者的日常活動軌跡將有助於相關部門更有針對性地開展調查，從而採集環境和動物樣本，以助確定病毒的來源。。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“What did they actually do for a living? If they are retired persons, where did they go? Did they go to the market? Did they go to the farm?” he said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「他們到底是做什麼工作的？如果他們是退休人員，他們去過哪裡？他們去過市場嗎？去過農場嗎？」他說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Huang noted that there was a gap between when health officials detected cases of pneumonia of unknown origin and when they notified the W.H.O. about the MERS infections on Friday.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">黃嚴忠指出，在衛生官員發現不明原因肺炎病例與上週五向世衛組織通報MERS感染之間，存在一段時間差。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The three infected patients were admitted to hospitals in Urumqi starting in mid-to-late November, according to the W.H.O. A statement from the Urumqi health authorities also said they identified the three patients with pneumonia of “unknown origin” on Nov. 30 and began testing the patients as well as monitoring people in contact with them.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">根據世衛組織的說法，這三名感染患者從11月中下旬開始陸續入住烏魯木齊的醫院。烏魯木齊衛生部門的一份聲明還表示，他們於11月30日確認這三名患者患有「不明原因」肺炎，並開始對患者進行檢測，同時監測與他們有過接觸的人員。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">What is MERS?</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><b>什麼是MERS？</b></div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid4","adv":""}' id="medium-rectangle-ad-3"><small>廣告</small></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">MERS is a respiratory illness that is caused by a coronavirus (a virus family named for its “crown” of outer spikes). The W.H.O. said that, as of Sunday, more than 2,600 cases and 967 deaths connected to the virus have been reported globally since it was first detected in 2012.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">MERS是一種由冠狀病毒（因其外層有「皇冠」狀刺突而得名的病毒家族）引起的呼吸系統疾病。世衛組織表示，自2012年首次發現該病毒以來，全球截至上週日已報告了2600多例與該病毒相關的病例和967例死亡病例。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The W.H.O. says that outside of hospitals, the spread of the virus from people to people has been limited, occurring among close contacts.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">世衛組織稱，在醫院之外，該病毒的人際傳播一直十分有限，主要發生在密切接觸者之間。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">About 37 percent of people with lab-confirmed infections have died, according to the W.H.O., though the true risk of dying from an infection may be lower because milder cases might go undetected or unreported. And it is still not clear how the three people in China contracted it.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">根據世衛組織的數據，實驗室確診感染者中約有37%死亡，儘管感染的真實死亡風險可能較低，因為癥狀較輕的病例可能會被漏診或未予報告。而且，目前仍不清楚中國這三人是如何感染該病毒的。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Symptoms include fever, cough and shortness of breath. People with underlying conditions including diabetes, kidney disease and lung disease are at a greater risk of being severely ill, the W.H.O. said. In very serious cases, patients may die from high fevers and pneumonia.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">癥狀包括發燒、咳嗽和呼吸急促。世衛組織表示，患有糖尿病、腎病和肺病等基礎疾病的人群面臨更高的重症風險。在非常嚴重的情況下，患者可能會死於高燒和肺炎。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">There is no known cure. Doctors may put patients on ventilators and give them antibiotics to ward off secondary infections, in the hope that their immune systems can defeat the virus.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">目前尚無已知的治癒方法。醫生可能會讓患者使用呼吸機，並給予抗生素防止繼發感染，希望患者的免疫系統能夠戰勝病毒。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Poon said that the Chinese authorities should be monitoring hospitals for cases of atypical pneumonia to make sure there are no additional cases.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">潘烈文表示，中國當局應監測醫院中出現的非典型肺炎病例，以確保沒有新增病例。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid5","adv":""}' id="medium-rectangle-ad-4"><small>廣告</small></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Is China providing enough information?</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><b>中國提供的信息是否足夠？</b></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Most of the information about the MERS infections in Xinjiang has come from the W.H.O. and a short statement from the Urumqi health authorities on Dec. 18.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">關於新疆MERS感染的大部分信息來自世衛組織，以及烏魯木齊衛生部門在12月18日發布的一份簡短聲明。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">While local health authorities have posted articles on social media explaining MERS and urging residents to wash their hands after contact with animals and to avoid camel products, there has been little news coverage or debate on social media about the cases. China’s National Health Commission has not issued any statements about situation.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">儘管當地衛生部門在社群媒體上發布了科普MERS的文章，敦促居民在接觸動物後洗手，以及避免食用駱駝製品，但社群媒體上幾乎沒有關於這些病例的新聞報導或討論。中國國家衛生健康委員會尚未就此事發表任何聲明。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The relative dearth of information is a “typical response” by China’s policymakers trying to control information, hoping to avoid causing panic while also responding to pressure to be transparent, according to Mr. Huang of the Council on Foreign Relations.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">美國外交關係委員會的黃嚴忠表示，信息相對匱乏是中國決策者在試圖控制信息時的「典型反應」，他們既希望避免引發恐慌，同時又需應對要求透明化的壓力。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“You don’t want to make it sound like another Covid is coming, but then you don’t want it to be perceived as a cover-up,” he said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「不想讓人覺得又一場新冠疫情即將到來，又不想被視為在掩蓋真相，」他說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">During the initial stages of the Covid pandemic, China censored information, including a doctor’s warning about a mystery illness spreading in Wuhan. Later, when W.H.O. investigators traveled to Wuhan to try to trace the origins of the virus, Beijing was criticized for not giving enough access.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在新冠大流行初期，中國審查了相關信息，包括一名醫生關於武漢正在傳播一種神秘疾病的警告。後來，當世衛組織調查人員前往武漢試圖追溯病毒起源時，北京因未能提供足夠的准入權限而受到批評。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Information control is even tighter in Xinjiang, where the authorities have faced international criticism for their treatment of Uyghurs and other Muslim minorities who have been detained in internment camps and forced to work in factories.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">新疆的信息控制更為嚴格。當地政府因對待維吾爾族及其他穆斯林少數民族的方式而面臨國際批評，這些群體被關押在拘禁營中，並被強迫在工廠勞動。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><div class="css-53u6y8" data-poster=""><p class="cn-p">Tiffany May和Siyi Zhao對本文有報導和研究貢獻。</p><p class="cn-p">郭莉莉(Lily Kuo)是《紐約時報》報導中國記者，常駐台北。</p><div class="" data-poster=""><br/></div></div></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/china/20261223/mers-cases-china-symptoms-virus/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>
