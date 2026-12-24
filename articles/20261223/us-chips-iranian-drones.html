@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>伊朗無人機中發現英偉達晶片 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">伊朗無人機中發現英偉達晶片</h1>
+    <h2 class="en-headline">U.S. Chips Powered Iranian Drones That Attacked American Forces</h2>
+    <div class="meta-line">SHEERA FRENKEL, JULIAN E. BARNES, NATAN ODENHEIMER <span style="margin: 0 8px;">•</span> 2026-12-23</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="這是一塊曾用於烏克蘭戰場上俄羅斯人工智慧無人機的英偉達Jetson Orin模塊。儘管美國禁止向伊朗出售晶片，伊朗製造的無人機中還是發現了英偉達晶片。" height="699" src="https://static01.nyt.com/images/2026/12/23/multimedia/IRAN-CHIPS-1-ljwq/IRAN-CHIPS-1-ljwq-master1050.jpg" width="1050"/><figcaption><span>這是一塊曾用於烏克蘭戰場上俄羅斯人工智慧無人機的英偉達Jetson Orin模塊。儘管美國禁止向伊朗出售晶片，伊朗製造的無人機中還是發現了英偉達晶片。</span> <cite>Nicole Tung for The New York Times</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">When U.S. intelligence agencies recently examined Iranian-made drones that had been intercepted in the Middle East, they made a startling discovery. Inside the drones were Nvidia chips.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">美國情報機構最近檢查在中東截獲的伊朗造無人機時，有一個令人震驚的發現：這些無人機內部裝有英偉達晶片。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The United States had banned sales of chips to Iran in 1995. So how had Iran obtained the powerful technology for its drones?</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">美國早在1995年就禁止向伊朗出售晶片。那麼，伊朗是如何獲得這種強大技術用於其無人機的？</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">U.S. defense officers and their allies traced the components to networks of middlemen who had moved the chips to Iran through Southeast Asia and China this year, according to the officials, who were not authorized to publicly discuss sensitive technology. These people said Iran had acquired Nvidia’s Jetson Orin and Jetson Thor chips, which were introduced in 2022 and 2025 and can power robotics and autonomous machines.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">據美國國防官員透露，美國及其盟友的國防人員追查這些元件的來源，發現它們是由中間商通過東南亞和中國的銷售網路於今年運往伊朗的。由於未被授權公開討論敏感技術，這些官員要求匿名。他們表示，伊朗獲得了英偉達分別於2022年和2025年推出的Jetson Orin和Jetson Thor晶片，這些晶片可用於機器人和自主運行的機器設備。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Russia and China also obtained chips made by the U.S. chip maker AMD through Southeast Asia and other regions, the defense officials said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這些國防官員稱，俄羅斯和中國也通過東南亞及其他地區獲得了美國晶片製造商AMD生產的晶片。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/technology_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The findings showed how widespread chip smuggling has become. In recent weeks, Nvidia and its chief executive, Jensen Huang, have faced scrutiny over how the company’s prized artificial intelligence chips ended up in China in violation of U.S. trade laws.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這些發現表明晶片走私猖獗到了何種程度。最近幾週，英偉達及其首席執行官黃仁勛因該公司備受追捧的人工智慧晶片違反美國貿易法流入中國而受到審視。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But after these chips enter China, they can continue their journey to countries, such as Iran, that are under even tighter trade restrictions. The components are then sometimes used to power military systems that target U.S. forces, according to intelligence assessments shared with The New York Times.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但這些晶片進入中國後，還可能繼續流向伊朗等受到更嚴格貿易限制的國家。根據《紐約時報》獲得的情報評估報告，這些元件有時會被用於針對美軍的軍事系統。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Iran turned the U.S. chips it obtained on American forces and their allies this year through drone attacks on U.S. military sites in the Middle East, the defense officials said. Some of the drones were modeled on Russia’s Molniya drones, which are A.I.-guided fixed-wing models, they said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">國防官員稱，今年，伊朗將獲得的美國晶片用於對付美軍及其盟友，對美國在中東的軍事設施發動無人機襲擊。他們表示，其中一些無人機是仿照俄羅斯的「閃電」無人機製造的，後者是一種由人工智慧引導的固定翼無人機。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The extent of global chip smuggling has come into sharper focus in recent weeks as Republicans and Democrats have grilled Mr. Huang about Nvidia’s policing of where its components — which power the development of A.I. — have gone. Mr. Huang has acknowledged that chip smuggling takes place and said he should have been “more careful” about the sale of Nvidia’s chips abroad.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">最近幾週，共和黨和民主黨議員就英偉達如何監管晶片流向的問題對黃仁勛展開了嚴厲質詢，全球晶片走私的嚴重程度受到更密切關注。這些晶片是人工智慧發展的重要支撐。黃仁勛已經承認晶片走私現象的存在，並表示自己本應對英偉達晶片的海外銷售「更加謹慎」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Commerce Secretary Howard Lutnick, whose agency is in charge of U.S. export controls, has also fielded questions about how Nvidia’s chips ended up in China. At a congressional hearing last week, Mr. Lutnick said that “smuggling happens” and that he was not involved in decisions that allowed Nvidia’s A.I. chips to wind up in China or they were part of a team decision-making process.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">商務部長霍華德·盧特尼克所在的機構負責美國出口管制，他也被問及英偉達晶片如何流入中國。在上週的國會聽證會上，盧特尼克說，「走私現象是存在的」，對於那些導致英偉達人工智慧晶片最終流入中國的決定，他稱自己要麼沒有參與，要麼是由團隊集體作出的。。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">On Monday, the House voted 331 to 0 to give final approval to legislation aimed at tightening U.S. semiconductor export controls.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">週一，美國眾議院以331票贊成、零票反對的表決結果，最終通過了一項旨在收緊美國半導體出口管制的法案。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/technology_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Smuggling has been going on as long as these chips have been made,” said Daniel Newman, the chief executive of the Futurum Group, a tech analysis firm. But, he added, “the consequences are higher because of what this type of tech can be used for now.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「自從有了這類晶片，走私活動就從未停止過，」科技分析機構Futurum Group首席執行官丹尼爾·紐曼說。但他補充道，考慮到如今這類技術的用途，「走私可能造成的後果比以往更加嚴重」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Newman said the chips often go through many countries for global distribution, which complicates how a company or country can control their final destination. That “opens doors for diversion because all of these different countries have different rules and regulations on where they will ship or trade,” he said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">紐曼說，這些晶片通常要經過許多國家進行全球分銷，這使企業或國家更難控制其最終流向。他說，這「為晶片違規轉運提供了機會，因為各國對可以向哪些地方運送或出售這些產品有著不同的規定」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Nvidia has recently proposed steps to clamp down on the smuggling of its chips. Mr. Huang has said the company will no longer sell its chips outright to intermediaries overseas and would instead allow the intermediaries only to assemble Nvidia supercomputers, which the company would then lease out. That would give Nvidia more control over where its chips ended up.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">英偉達最近提出了一些打擊晶片走私的措施。黃仁勛表示，該公司將不再直接向海外中間商出售晶片，而是只允許中間商組裝英偉達的超級計算機，再由英偉達將這些計算機出租。這樣一來，英偉達就能更有效地掌控晶片的最終流向。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="本月早些時候，重新出任英偉達首席執行官的黃仁勛在國會山莊出席參議院銀行委員會的聽證會。" data-src="https://static01.nyt.com/images/2026/12/22/multimedia/22biz-iran-chips-jensen-pzwf/22biz-iran-chips-jensen-pzwf-master1050.jpg" src="https://static01.nyt.com/images/2026/12/22/multimedia/22biz-iran-chips-jensen-pzwf/22biz-iran-chips-jensen-pzwf-master1050.jpg"/></div><figcaption><span>本月早些時候，重新出任英偉達首席執行官的黃仁勛在國會山莊出席參議院銀行委員會的聽證會。</span> <cite>Haiyun Jiang/The New York Times</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">When asked about Nvidia chips in Iranian drones, John Rizzo, a spokesman for the company, said, “We oppose use of our products by any adverse military, and support efforts to combat diversion and misuse.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在被問及伊朗無人機中發現英偉達晶片一事時，該公司發言人約翰·裡佐說：「我們反對任何敵對軍事力量使用我們的產品，並支持打擊違規轉運和濫用產品的行動。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In a statement, AMD also said it was “committed to protecting U.S. national security and strongly condemns any unauthorized use of its technology.” The company said it took export controls seriously.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">AMD在聲明中也表示，該公司「致力於保護美國國家安全，並強烈譴責任何未經授權使用本公司技術的行為」。該公司稱，它一直嚴肅對待出口管制規定。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Any unauthorized shipment of AMD product to Iran or any restricted region is a direct violation of our policies,” AMD added. “We actively work with government agencies and law enforcement to combat illicit diversion, support effective enforcement and continually strengthen our compliance practices.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">AMD還表示：「任何未經授權向伊朗或其他受限制地區運送AMD產品的行為，都直接違反了我們的政策。我們積極與政府機構和執法部門合作，打擊非法轉運，支持有效執法，並不斷加強公司的合規管理。」</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/technology_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The Office of the Director of National Intelligence and the C.I.A. declined to comment.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">美國國家情報總監辦公室和中央情報局均拒絕置評。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Iran’s Ministry of Foreign Affairs did not respond to a request for comment.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">伊朗外交部沒有回應置評請求。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Chips are at the heart of a battle for global dominance of artificial intelligence. Russia and China have experimented with U.S. chips to power their drones and missiles, U.S. defense officers said. Nvidia chips were found this year on board Russian-made drones captured by Ukrainian soldiers.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">晶片是全球人工智慧主導權爭奪戰的核心。美國國防官員表示，俄羅斯和中國一直在嘗試將美國晶片用於無人機和導彈。今年，烏克蘭士兵繳獲的俄制無人機中也發現了英偉達晶片。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">This month, a report by Strider Technologies, a risk intelligence company, said China’s military had sought restricted Nvidia chips for over 300 projects since 2023. China tried to buy the components from third parties to use at a facility where nuclear weapons were designed and to conduct A.I. analysis of surveillance footage, according to Chinese filings included in the report.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">本月，風險情報公司Strider Technologies發布的一份報告稱，自2023年以來，中國軍方已為300多個項目尋求獲得受出口管制的英偉達晶片。根據報告收錄的中國相關文件，中方曾試圖通過第三方購買這些元件，用於一處負責核武器設計的設施，以及利用人工智慧分析監控錄像。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Or Horvitz, a former senior officer in Israel’s Military Intelligence Directorate and the head of strategy at Elsight, a company that provides drone technologies, said A.I. chips were prized by nations because they were a “game changer.” Among other things, the chips enable drones to operate autonomously on complicated missions.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">以色列軍事情報局前高級軍官、無人機技術公司Elsight戰略主管奧爾·霍維茨表示，各國之所以如此看重人工智慧晶片，是因為它們具有「改變遊戲規則」的能力。這類晶片的諸多功能之一，就是讓無人機能夠自主執行複雜任務。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Nvidia chips mounted on drones can positively identify a person and target them without operator approval, or launch a swarm attack of tens of small drones that can breach air defenses,” Mr. Horvitz said. “It’s a real threat that no one has a good solution for at the moment, and should worry us more.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「安裝在無人機上的英偉達晶片可以在沒有操作員批准的情況下確認一個人的身份並瞄準他們，或者發動由數十架小型無人機組成的蜂群攻擊，突破防空系統，」霍維茨說。「這是一個實實在在的威脅，目前還沒有人找到好的應對辦法，我們應該對此更加警惕。」</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid4","adv":""}' id="medium-rectangle-ad-3"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/technology_4__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The Iranian-made drones were used in attacks in the Middle East against U.S. forces over the last six months, according to one of the defense officers. During the attacks, some of the drones were destroyed, while others did not explode and were recovered partially intact. Those drones were examined by U.S. intelligence in August, the person said, with Nvidia’s Jetson chips discovered inside.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">據其中一名國防官員稱，過去六個月裡，伊朗製造的無人機被用於在中東襲擊美軍。在襲擊中，一些無人機被摧毀，另一些沒有爆炸並被部分完整地回收。該人士說，這些無人機於8月被美國情報機構檢查，內部發現了英偉達的Jetson晶片。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">There were several paths the chips took to reach Iran, defense officials said. Most were acquired through countries like Malaysia. Other chips went through neighboring Southeast Asian countries, the people said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">國防官員稱，這些晶片通過多條管道流入伊朗，其中大部分是經馬來西亞等國獲得的，另一些則經由鄰近的東南亞國家。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Iran’s ability to acquire the chips showed that the components need to be treated as sensitive military-grade controlled items, defense officers said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">國防官員表示，伊朗能夠獲得這些晶片，表明有必要將此類元件視為敏感的軍用級管制物項。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">At the Group of 20 summit this month, President Trump, who has called for fewer restrictions on U.S. chip sales, called them a “modern day weapon.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在本月舉行的二十國集團峰會上，一直主張放寬美國晶片銷售限制的川普總統稱晶片是「現代武器」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“A chip today is a modern day machine gun,” he said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「如今的晶片就是現代版的機關槍，」他說。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><p class="cn-p">Sheera Frenkel是《紐約時報》駐舊金山灣區記者，主要報導國防和監控技術。</p><p class="cn-p">Julian E. Barnes為《紐約時報》報導美國情報機構和國際安全事務。他撰寫安全相關議題已有20餘年。</p><p class="cn-p">Natan Odenheimer是《紐約時報》駐耶路撒冷記者，報導以色列和巴勒斯坦事務。</p></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/technology/20261223/us-chips-iranian-drones/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>
