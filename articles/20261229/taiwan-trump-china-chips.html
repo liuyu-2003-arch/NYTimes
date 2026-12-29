@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣批評川普涉台言論 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">台灣批評川普涉台言論</h1>
+    <h2 class="en-headline">Taiwan Rejects Trump’s Claim That Island Is Part of China</h2>
+    <div class="meta-line">郭莉莉 <span style="margin: 0 8px;">•</span> 2026-12-29</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="本月早些時候，中國領導人習近平與川普總統舉行會晤。分析人士指出，儘管中美兩國在爭奪技術霸權，但雙方仍試圖避免爆發全面經濟戰。" height="700" src="https://static01.nyt.com/images/2026/12/28/multimedia/28int-taiwan-trump-cmhv/28int-taiwan-trump-cmhv-master1050.jpg" width="1050"/><figcaption><span>本月早些時候，中國領導人習近平與川普總統舉行會晤。分析人士指出，儘管中美兩國在爭奪技術霸權，但雙方仍試圖避免爆發全面經濟戰。</span> <cite>Kenny Holston/The New York Times</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Taiwan on Monday criticized President Trump’s characterization of the island democracy as part of China, calling such remarks “erroneous” and “unhelpful” to cooperation between Taipei and Washington.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">週一，台灣批評川普總統將這座島嶼民主政體定性為中國一部分的言論，稱這種言論「錯誤」，並且「無助於」台北與華盛頓之間的合作。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">President Trump said in a post on Truth Social on Sunday that he would not sign what he called a “bad and dangerous” bipartisan bill aimed at tightening controls around the sale of advanced artificial intelligence chips to China and other countries for fear that it would upend a fragile détente between Beijing and Washington. In that post, Mr. Trump referred to Taiwan, a major hub for making advanced semiconductors, as part of China, stating: “almost all chips are made in China (Taiwan!)”.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">川普總統週日在Truth Social上發帖稱，他不會簽署一項他稱之為「糟糕且危險」的兩黨法案，該法案旨在收緊向中國和其他國家出售先進人工智慧晶片的管制，因為他擔心這會破壞北京和華盛頓之間脆弱的緩和關係。在那篇帖子中，川普將先進半導體製造重鎮台灣稱為中國的一部分，他寫道：「幾乎所有的晶片都是在中國（台灣！）製造的。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In its response, Taiwan’s Ministry of Foreign Affairs rejected any suggestion that Taiwan belongs to the People’s Republic of China, the name adopted by the Communist-run mainland in 1949. It noted that the P.R.C. has never governed Taiwan, and said that Taiwan and Beijing were “not subordinate to each other.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">台灣外交部在回應中駁斥了任何將台灣視為中華人民共和國一部分的說法——中華人民共和國是1949年由共產黨領導的大陸所採用的國名。該部指出，中華人民共和國從未統治過台灣，並表示台灣和北京「互不隸屬」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In a statement, the ministry also argued that the “world’s most advanced semiconductors primarily originate from democratic Taiwan, a place that cherishes freedom.” Under President Lai Ching-te, Taiwan has tried to position itself as an indispensable partner for like-minded countries to secure supplies of advanced chips and other technology.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在聲明中，該部還稱，「全世界最先進的半導體，主要來自熱愛自由、勤奮努力且充滿創意活力的民主台灣」。在總統賴清德的領導下，台灣一直試圖將自己定位為志同道合的國家不可或缺的合作夥伴，以確保先進晶片及其他技術的供應。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="台灣總統賴清德12月在台灣觀摩實彈軍事演習後的情景。" data-src="https://static01.nyt.com/images/2026/12/28/multimedia/28int-taiwan-trump-cjtw/28int-taiwan-trump-cjtw-master1050.jpg" src="https://static01.nyt.com/images/2026/12/28/multimedia/28int-taiwan-trump-cjtw/28int-taiwan-trump-cjtw-master1050.jpg"/></div><figcaption><span>台灣總統賴清德12月在台灣觀摩實彈軍事演習後的情景。</span> <cite>Cheng-Chia Huang/Agence France-Presse — Getty Images</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The ministry said that Mr. Trump’s statement did not help Taiwan and the United States to ensure that the lead in A.I. supply chains is held by democratic countries — rather than authoritarian ones like China, the message implied.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">該部表示，川普的言論無助於台灣和美國確保人工智慧供應鏈的主導權掌握在民主國家手中——該聲明暗示，而不是在中國這樣的威權國家手中。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Trump’s statement is the second time this month that he has appeared to refer to Taiwan as China, offering a major concession to Beijing, which has long argued that Taiwan is part of China’s territory. The Chinese leader Xi Jinping has said the unification of the two sides is “inevitable” and that his country reserves the right to use force if necessary to make that happen.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這是川普先本月第二次似乎將台灣稱為中國，此舉向北京做出了重大讓步——北京長期以來一直聲稱台灣是中國領土的一部分。中國領導人習近平曾表示，兩岸統一「不可阻擋」， 並稱中國保留在必要時動用武力實現這一目標的權利。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The president’s characterization was evidence that “Xi Jinping’s efforts to influence and shape Trump’s thinking on Taiwan have been very successful,” according to William Yang, an analyst based in Taipei with the International Crisis Group.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">據國際危機組織駐台北分析師楊晧暐稱，川普總統的這一表態證明，「習近平在影響和塑造川普對台思維方面的努力非常成功」。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Xi and Mr. Trump have met four times this year, including this month at a Group of 20 meeting of leaders of the world’s largest economies in Florida, where the two had dinner. Days later during a joint press briefing with President Lee Jae Myung of South Korea, Mr. Trump noted that “chips are made in China.” He later added: “They’re made in Taiwan, to be exact. They’re made in China.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">習近平和川普今年已會晤四次，包括本月在佛羅里達州舉行的世界最大經濟體領導人20國集團峰會期間，兩人共進晚餐。幾天後，在與韓國總統李在明舉行的聯合新聞發布會上，川普指出「晶片是在中國製造的」。他後來補充道：「確切地說，是在台灣製造的。它們是在中國製造的。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In its statement, Taiwan did not mention Mr. Trump by name, referring to the president’s comments only in the subject line of the emailed statement — a sign of the delicate balancing act Taipei has to maintain in order to not antagonize the president or jeopardize ties with its most important partner.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在其聲明中，台灣沒有點名提及川普，僅在通過電子郵件發送的聲明主題行中提及了總統的言論——這表明台北必須保持微妙的平衡，以免激怒總統或危及與其最重要夥伴的關係。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“Usually we do not see the Taiwanese Foreign Ministry responding to any U.S. government statement as ‘erroneous,’” said Mr. Yang, who said that such wording was a “very calculated but also important choice” to show Taipei’s disapproval.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p"> 「通常我們不會看到台灣外交部將美國政府的任何聲明回應為『錯誤』，」楊晧暐說，他表示，這種措辭是「經過深思熟慮且非常重要的選擇」，旨在表明台北的不滿。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Also at risk is the fate of a $14 billion package of proposed weapons sales to Taiwan that is waiting on Mr. Trump’s approval. In May, Mr. Trump referred to the weapons package as a “very good negotiating chip” with Beijing. His latest comments suggest that he has little appetite for approving the package soon, Mr. Yang said.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">同樣面臨風險的還有一項擬議中價值140億美元的對台軍售提案，該提案正等待川普的批准。今年5月，川普曾將這項軍售案稱為與北京談判的「非常好的籌碼」。 楊晧暐表示，川普的最新言論表明，他無意在近期批准該方案。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The chip bill, passed by U.S. lawmakers after a scandal embroiling Nvidia’s chief executive Jensen Huang, would restrict exports to China of cutting edge A.I. chips and the machines used to make them. On Monday, Mao Ning, a spokeswoman for China’s Ministry of Foreign Affairs, criticized the legislation and said that if implemented, her country would take “resolute countermeasures.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在英偉達首席執行官黃仁勛捲入醜聞後，美國議員通過的一項晶片法案將限制向中國出口尖端人工智慧晶片及其製造設備。週一，中國外交部發言人毛寧批評了該立法，並表示如果付諸實施，中國將「堅決反制」。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China is the largest producer of rare-earth materials used in semiconductors and many other modern technology products. It has used that dominance to its advantage, restricting exports in retaliation against tariffs that Mr. Trump tried to impose last year. That move effectively forced Mr. Trump to back down.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國是半導體及許多其他現代科技產品所用稀土材料的最大生產國。中國利用這一主導地位，以限制出口作為對川普去年試圖徵收關稅的報復措施。這一舉措實際上迫使川普做出退讓。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Analysts say the two superpowers are trying to avoid all-out economic war even as they continue to compete for technological supremacy and global influence.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">分析人士表示，儘管兩個超級大國仍在繼續爭奪技術霸權和全球影響力，但它們正試圖避免全面的經濟戰。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The two countries on Wednesday extended a trade truce by six months that preserves the flow of Chinese rare-earth minerals to U.S. manufacturers, while giving Chinese exporters reprieve from higher U.S. tariffs.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">上週三，兩國將一項貿易休戰協議延長了六個月，該協議維持了中國稀土礦物向美國製造商的供應，同時使中國出口商免受更高的美國關稅。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In a sign that Beijing is preparing potential countermeasures, China’s Ministry of Commerce said on Sunday that it had finished two investigations into U.S. trade barriers. The ministry said the findings would be released “at an appropriate time.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國商務部週日表示，已完成兩項針對美國貿易壁壘的調查，這表明北京正在準備潛在的反制措施。該部表示，調查結果將「適時公布」。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><p class="cn-p">儲百亮(Chris Buckley)自台北對本文有報導貢獻。</p></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/world/20261229/taiwan-trump-china-chips/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>
