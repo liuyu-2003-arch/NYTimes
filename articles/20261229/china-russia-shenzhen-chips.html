@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在深圳華強北，一個中國夢和一個美國難題 - NYTimes</title>
+    <style>
+        :root {
+            --bg-color: #fdfdfd;
+            --text-color: #111;
+            --base-font-size: 18px;
+            --base-font-family: 'Georgia', 'Times New Roman', 'SongTi', serif;
+            --line-height: 1.8;
+        }
+        body {
+            font-family: var(--base-font-family);
+            font-size: var(--base-font-size);
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: font-size 0.2s, font-family 0.2s;
+        }
+
+        /* --- 语言显示模式 --- */
+        body.mode-en .cn-p { display: none; }
+        body.mode-cn .en-p { display: none; }
+
+        /* 顶部控制栏 */
+        .controls-panel {
+            position: sticky;
+            top: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid #ddd;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            flex-wrap: nowrap;
+            gap: 10px;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+        .controls-panel::-webkit-scrollbar { display: none; }
+
+        .controls-right { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+        .control-group { display: flex; align-items: center; gap: 5px; }
+        .control-group label { font-weight: 600; color: #555; font-size: 12px; display: none; }
+        @media (min-width: 500px) { .control-group label { display: block; } }
+
+        .btn-group { display: flex; border: 1px solid #ccc; border-radius: 4px; overflow: hidden; }
+        .btn {
+            background: #fff; border: none; border-right: 1px solid #ccc;
+            padding: 5px 10px; cursor: pointer; font-size: 12px; color: #333;
+            transition: all 0.2s;
+        }
+        .btn:last-child { border-right: none; }
+        .btn:hover { background: #f5f5f5; }
+        .btn.active { background: #333; color: white; }
+
+        /* 容器间距调优 */
+        .content-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px 20px 20px; /* 缩减底部 padding */
+            min-height: 100vh;
+        }
+
+        h1.cn-headline { font-weight: 700; margin-bottom: 15px; font-size: 1.8em; line-height: 1.3; color: #000; }
+        h2.en-headline { font-weight: 400; font-style: italic; margin-top: 0; margin-bottom: 2em; font-size: 1.2em; color: #555; }
+
+        .meta-line {
+            font-family: sans-serif; font-size: 0.85rem; color: #666;
+            margin-bottom: 2.5em; padding-bottom: 1em; border-bottom: 1px solid #eee; font-weight: 500;
+        }
+
+        .article-paragraph { margin-bottom: 2em; }
+        p { margin: 0 0 1em 0; }
+        .en-p { color: #222; margin-bottom: 0.6em; }
+        .cn-p { color: #004276; font-weight: 500; }
+
+        .back-link { text-decoration: none; color: #666; font-weight: 600; font-size: 14px; display: flex; align-items: center; flex-shrink: 0; }
+        .back-link:hover { color: #000; }
+
+        figure { margin: 2em 0; width: 100%; }
+        img { max-width: 100%; height: auto; display: block; background: #f0f0f0; border-radius: 4px; }
+        figcaption { font-size: 0.85em; color: #888; margin-top: 0.8em; text-align: center; }
+
+        /* 内容页紧凑 Footer */
+        .footer-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+            font-family: sans-serif;
+        }
+        .footer-link a { color: #888; text-decoration: none; font-size: 0.85em; }
+        .footer-link a:hover { color: #333; text-decoration: underline; }
+
+        .home-footer-link {
+            display: inline !important;
+            margin-left: 10px;
+            font-weight: 600;
+            border-left: 1px solid #ddd;
+            padding-left: 10px;
+            color: #888 !important;
+        }
+    </style>
+    <script>
+        function setLanguage(lang, btn) {
+            document.body.classList.remove('mode-dual', 'mode-en', 'mode-cn');
+            document.body.classList.add('mode-' + lang);
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-lang', lang);
+        }
+
+        function setFontSize(size, btn) {
+            const root = document.documentElement;
+            if(size === 'small') root.style.setProperty('--base-font-size', '18px');
+            if(size === 'medium') root.style.setProperty('--base-font-size', '22px');
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-size', size);
+        }
+
+        function setFontFamily(font, btn) {
+            const root = document.documentElement;
+            if(font === 'serif') root.style.setProperty('--base-font-family', "'Georgia', 'Times New Roman', 'SongTi', serif");
+            if(font === 'reading') root.style.setProperty('--base-font-family', "'Segoe UI', 'Microsoft YaHei', sans-serif");
+            updateActive(btn);
+            localStorage.setItem('nyt-pref-font', font);
+        }
+
+        function updateActive(target) {
+            const group = target.parentElement;
+            group.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            target.classList.add('active');
+        }
+
+        window.onload = function() {
+            const savedSize = localStorage.getItem('nyt-pref-size') || 'small';
+            const savedFont = localStorage.getItem('nyt-pref-font') || 'serif';
+            const savedLang = localStorage.getItem('nyt-pref-lang') || 'dual';
+
+            let targetSize = savedSize === 'large' ? 'medium' : savedSize;
+            let targetFont = savedFont === 'sans' ? 'serif' : savedFont;
+
+            const sizeBtn = document.querySelector(`.size-btn[data-size="${targetSize}"]`);
+            if(sizeBtn) sizeBtn.click();
+
+            const fontBtn = document.querySelector(`.font-btn[data-font="${targetFont}"]`);
+            if(fontBtn) fontBtn.click();
+
+            const langBtn = document.querySelector(`.lang-btn[data-lang="${savedLang}"]`);
+            if(langBtn) langBtn.click();
+        }
+    </script>
+</head>
+<body>
+<div class="controls-panel">
+    <a href="https://nytimes.324893.xyz" class="back-link">← Index</a>
+    <div class="controls-right">
+        <div class="control-group">
+            <label>Lang</label>
+            <div class="btn-group">
+                <button class="btn lang-btn" data-lang="dual" onclick="setLanguage('dual', this)">Dual</button>
+                <button class="btn lang-btn" data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                <button class="btn lang-btn" data-lang="cn" onclick="setLanguage('cn', this)">CN</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Size</label>
+            <div class="btn-group">
+                <button class="btn size-btn" data-size="small" onclick="setFontSize('small', this)">A</button>
+                <button class="btn size-btn" data-size="medium" onclick="setFontSize('medium', this)">A+</button>
+            </div>
+        </div>
+        <div class="control-group">
+            <label>Font</label>
+            <div class="btn-group">
+                <button class="btn font-btn" data-font="serif" onclick="setFontFamily('serif', this)">Serif</button>
+                <button class="btn font-btn" data-font="reading" onclick="setFontFamily('reading', this)">Modern</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-container">
+    <h1 class="cn-headline">在深圳華強北，一個中國夢和一個美國難題</h1>
+    <h2 class="en-headline">In Shenzhen’s Electronics Bazaar, a Chinese Dream and a U.S. Headache</h2>
+    <div class="meta-line">PAUL SONNE <span style="margin: 0 8px;">•</span> 2026-12-29</div>
+
+    <div class="article-body">
+        <article class="article-content article-dual font-normal"><figure class="article-span-photo"><img alt="深圳華強北電子市場見證了許多中國勞動者的抱負與堅韌。而在批評者眼中，這裡是敏感技術貿易失控的象徵。" height="700" src="https://static01.nyt.com/images/2026/12/10/multimedia/10int-china-dispatch-glzh/10int-china-dispatch-glzh-master1050.jpg" width="1050"/><figcaption><span>深圳華強北電子市場見證了許多中國勞動者的抱負與堅韌。而在批評者眼中，這裡是敏感技術貿易失控的象徵。</span> <cite>Qilai Shen for The New York Times</cite></figcaption></figure><div class="row"><section class="article-body"><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">At a small stall in an enormous electronics market in the southern Chinese city of Shenzhen, Tina Cheng was advertising products containing powerful chips made by the American companies Nvidia and Intel.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在中國南方城市深圳一個巨大電子市場裡的小攤位上，蒂娜·程（音）正在推銷含有美國英偉達和英特爾公司所造強大晶片的產品。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“For me, this is a place where ordinary people can make a mark and pursue their dreams,” Ms. Cheng said on a recent day, while selling the high-end graphics cards in her modest booth.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「對於我來說這邊是一個草根逆襲追夢的地方，」蒂娜·程日前在她簡陋的攤位上銷售高端顯卡時說。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">That is how many in China see Huaqiangbei: a neighborhood in Shenzhen of thousands of stalls where small-business owners hawk circuit boards, chips and other components in the hopes of one day making a fortune.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這也是許多中國人眼中的華強北，這裡是深圳的一個街區，林立著數以千計的攤位，小企業主們在這裡兜售電路板、晶片和其他零部件，希望有一天能發家致富。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">A museum dedicated to Huaqiangbei, widely known as the world’s largest market for electronics, emphasizes that rags-to-riches spirit, proclaiming: “The brave chase their dreams; there is no way but forward.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">華強北被公認為全球最大的電子市場，一座專門為它建的博物館強調了這種白手起家的精神，宣稱：「勇者追夢，一往無前。」</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid1","adv":""}' id="medium-rectangle-ad-0"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/china_1__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But for the United States, which is trying to keep sensitive technology away from China and Russia, the bazaar is a symbol of the freewheeling tech trade that Washington is struggling to rein in. China has been keeping Russia and Iran supplied with wartime tech components, in some cases of American origin, according to the U.S. Treasury Department.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但對於正試圖將敏感技術擋在中國和俄羅斯門外的美國來說，這個集市正是華盛頓正竭力遏制的自由放任式科技貿易的象徵。美國財政部表示，中國一直在向俄羅斯和伊朗供應戰時科技零部件，其中一些原產於美國。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">In recent weeks, Washington has also been rocked by revelations that the chief executive of Nvidia, Jensen Huang, had been entangled with a woman whom U.S. officials have linked to Chinese intelligence. That has prompted scrutiny of how U.S. export restrictions on artificial intelligence chips have been enforced.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">近幾週來，英偉達首席執行官黃仁勛與一名被美國官員關聯到中國情報部門的女子有染的消息被曝光，震驚了華盛頓。此事引發了對美國人工智慧晶片出口限制執行情況的審視。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="這是華強北眾多銷售電子產品和零部件的場所之一。深圳的這個市場匯聚了賣家、代理商和經銷商。" data-src="https://static01.nyt.com/images/2026/12/10/multimedia/10int-china-dispatch-01-jbvg/10int-china-dispatch-01-jbvg-master1050.jpg" src="https://static01.nyt.com/images/2026/12/10/multimedia/10int-china-dispatch-01-jbvg/10int-china-dispatch-01-jbvg-master1050.jpg"/></div><figcaption><span>這是華強北眾多銷售電子產品和零部件的場所之一。深圳的這個市場匯聚了賣家、代理商和經銷商。</span> <cite>Qilai Shen for The New York Times</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Sellers in Huaqiangbei have previously told The New York Times that they could provide the most advanced A.I. chips made by Nvidia. Lawmakers are investigating whether such chips — far more powerful than the graphics cards advertised by Ms. Cheng — were illegally diverted to Chinese companies. U.S. lawmakers passed legislation this month aimed at tightening export controls on such chips, upsetting China as well as U.S. allies.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">華強北的賣家此前曾向《紐約時報》表示，他們可以提供英偉達製造的最先進人工智慧晶片。美國議員們正在調查這類晶片（其性能遠超蒂娜·程所宣傳的顯卡）是否被非法轉移給了中國企業。美國議員本月通過了一項旨在收緊對此類晶片出口管制的立法，這激怒了中國，也引起了美國盟友的不滿。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But it may prove far more difficult to restrict dual-use electronics, like large agricultural drones, that are usually used for civilian purposes but can easily be adapted for military applications.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但限制兩用電子產品（例如大型農業無人機）可能會困難得多，這些產品通常用於民用目的，但很容易被改裝用于軍事用途。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Even the Nvidia 4090 and 5090 graphics processing units that Ms. Cheng was selling, often used by gamers running high-end visuals, could have potential military applications, such as analyzing drone and satellite footage or creating battlefield simulations for soldiers.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">甚至連蒂娜·程正在銷售的、通常被遊戲玩家用來運行高端畫面的英偉達4090和5090圖形處理器也可能具有潛在的軍事用途，例如分析無人機和衛星圖像，或為士兵創建戰場模擬。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">China says it strictly controls exports of dual-use goods and does not provide Russia with military aid. There is no evidence that the products Ms. Cheng sells have ended up with any military.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">中國表示其嚴格管制軍民兩用物項的出口，且不向俄羅斯提供軍事援助。目前沒有證據表明蒂娜·程銷售的產品最終流入了任何軍方手中。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid2","adv":""}' id="medium-rectangle-ad-1"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/china_2__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Still, Russia, deprived of direct access to Western suppliers, has turned to China for hardware. Despite years of U.S. sanctions, Chinese companies continue to supply microelectronics and other critical material to the Russian defense industry.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">儘管如此，由於無法直接從西方供應商處採購，俄羅斯已轉而向中國採購硬件設備。儘管美國實施了多年的制裁，中國企業仍在繼續向俄羅斯國防工業供應微電子產品和其他關鍵材料。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Shenzhen is central to that trade, said Alexander Gabuev, the director of the Carnegie Russia Eurasia Center in Berlin. He noted that China’s choice of the city as the venue for last month’s summit between President Trump, the Chinese leader Xi Jinping and President Vladimir V. Putin of Russia was particularly evocative.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">柏林卡內基俄羅斯歐亞中心主任亞歷山大·加布耶夫表示，深圳在這一貿易中處於核心地位。他指出，中國選擇這座城市作為上個月川普總統、中國領導人習近平和俄羅斯總統普丁峰會的舉辦地尤為耐人尋味。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="11月，美國、中國和俄羅斯三國領導人舉行了首次三方峰會。他們在深圳的一處湖畔別墅會晤了80分鐘。" data-src="https://static01.nyt.com/images/2026/12/10/multimedia/10int-china-dispatch-bftc/10int-china-dispatch-bftc-master1050.jpg" src="https://static01.nyt.com/images/2026/12/10/multimedia/10int-china-dispatch-bftc/10int-china-dispatch-bftc-master1050.jpg"/></div><figcaption><span>11月，美國、中國和俄羅斯三國領導人舉行了首次三方峰會。他們在深圳的一處湖畔別墅會晤了80分鐘。</span> <cite>Doug Mills/The New York Times</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“It is the capital of the Chinese electronics industry,” Mr. Gabuev said. “It is also home to multiple producers of the dual-use components that go into Russian weapons systems, including drones, ballistic missiles, radars and many other things that Russia uses against Ukraine on the battlefield.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「它是中國電子工業的首都，」加布耶夫說。「這裡也聚集了多家生產軍民兩用零部件的製造商，這些零部件被用於俄羅斯的武器系統，包括無人機、彈道導彈、雷達，以及俄羅斯在戰場上用來對付烏克蘭的許多其他裝備。」</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p"><b>‘Shenzhen Speed’</b></div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><b>「深圳速度」</b></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Shenzhen, which has grown from a collection of fishing villages in the late 1970s into a modern metropolis with more than twice the population of New York City, epitomizes the technological juggernaut that is empowering Mr. Xi on the world stage.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">從20世紀70年代末的一片漁村發展成為人口超過紐約市兩倍的現代化大都市，深圳是賦能習近平在世界舞台上施展影響力的科技巨頭的縮影。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The city is home to tech behemoths like the equipment makers Huawei and ZTE, and the tech giant Tencent, which runs WeChat. The company DJI, whose drones are used by both Russian and Ukrainian forces, has its headquarters on a giant Norman Foster-designed campus, where a skybridge connects two glass skyscrapers that have multistory drone-testing labs inside.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這座城市匯聚了設備製造商華為和中興通訊等科技巨擘，以及運營微信的科技巨頭騰訊。大疆公司的無人機被俄烏雙方軍隊共同使用，其總部位於一座由諾曼·福士特設計的龐大園區內，那裡有一座空中連廊連接著兩棟玻璃摩天大樓，樓內設有多層無人機測試實驗室。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="全球最大的商用和工業無人機製造商大疆位於深圳的辦公場所。大疆或許是烏克蘭前線最具影響力的中國企業。" data-src="https://static01.nyt.com/images/2026/12/09/multimedia/09int-china-dispatch-pkft/09int-china-dispatch-pkft-master1050.jpg" src="https://static01.nyt.com/images/2026/12/09/multimedia/09int-china-dispatch-pkft/09int-china-dispatch-pkft-master1050.jpg"/></div><figcaption><span>全球最大的商用和工業無人機製造商大疆位於深圳的辦公場所。大疆或許是烏克蘭前線最具影響力的中國企業。</span> <cite>Greg Baker/Agence France-Presse — Getty Images</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">At the center of it all is Huaqiangbei.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">而這一切的中心是華強北。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">On a rainy November day, its streets were bustling as workers pulled metal carts and pushed through crowds on scooters. There were drones the size of large baby strollers and tiny golden bolts packed into plastic bags like popcorn kernels. Robot dogs were on sale around the corner from products containing A.I. chips; made-to-order circuit boards were being hawked across the road from back massagers.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在11月的一個雨天，這裡的街道熙熙攘攘，工人們拉著金屬手推車，騎著電動車在人群中穿行。這裡既有大如嬰兒推車的無人機，也有像爆米花粒一樣裝在塑料袋裡的微小金色螺栓。拐角處，機器狗正與搭載人工智慧晶片的產品一同出售；馬路對面，定製電路板正與背部按摩器並排叫賣。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid3","adv":""}' id="medium-rectangle-ad-2"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/china_3__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Orbiting around the buildings stocked with electronics is an entire ecosystem of sales and shipping firms, including agents who buy tech equipment for foreign customers and freight forwarders offering to send electronics anywhere in the world.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">圍繞這些堆滿電子產品的建築，這裡形成了一個完整的銷售和物流企業生態系統，其中包括為外國客戶採購科技設備的代理商，以及提供將電子產品發往世界各地服務的貨運代理商。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">That setup allows someone looking to manufacture a tech product to move at “Shenzhen Speed,” or go from concept to prototype in days rather than months.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">這種配置讓想要製造科技產品的人能夠以「深圳速度」推進，在幾天而不是幾個月內完成從概念到原型機的轉化。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="深圳華強北地區的一個電子市場，有人正將剛買來的機器人裝進一輛貨車。這一帶形成了由銷售和物流公司構成的完整生態系統。" data-src="https://static01.nyt.com/images/2026/12/10/multimedia/10int-china-dispatch-02-jbvg/10int-china-dispatch-02-jbvg-master1050.jpg" src="https://static01.nyt.com/images/2026/12/10/multimedia/10int-china-dispatch-02-jbvg/10int-china-dispatch-02-jbvg-master1050.jpg"/></div><figcaption><span>深圳華強北地區的一個電子市場，有人正將剛買來的機器人裝進一輛貨車。這一帶形成了由銷售和物流公司構成的完整生態系統。</span> <cite>Qilai Shen for The New York Times</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“They can make very fresh, very novel things here, at a cheap price,” said Wu Zhiqiang, 35, a seller in the market who was at a stall surrounded by laptops.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「就是很新鮮很新奇的東西它就會做出來，還很便宜，」35歲的市場賣家吳志強（音）說，他的攤位周圍擺滿了筆記型電腦。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Many people made their fortunes here, Mr. Wu said, recalling the tales of industry veterans desperately trying to meet Ma Huateng, or Pony Ma, the founder of the online-gaming and messaging giant Tencent, in his original office in the market.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">吳志強回憶起行業老手們當年拚命想跟網路遊戲和通訊巨頭騰訊創始人馬化騰見上一面，他最早的辦公室就在市場裡。他說，許多人都在這裡發了財。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p"><b>Russia’s Lifeline</b></div></div><div class="col-lg-6"><div class="article-paragraph cn-p"><b>俄羅斯的生命線</b></div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">For Mr. Putin, China has served as a lifeline for weapons components, despite Washington’s attempts at asserting control. The Treasury Department’s sanctions list contains about 100 addresses in Shenzhen — roughly a quarter of which are in or around Huaqiangbei.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">對普丁而言，儘管華盛頓試圖施加控制，中國仍充當了武器零部件的生命線。美國財政部的制裁名單中包含約100個位於深圳的地址，其中約四分之一位於華強北及其周邊地區。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="華強北一帶各類電子產品和元器件一應俱全。想開發科技產品的人可以以「深圳速度」推進項目，僅需幾天時間就能從概念到原型。" data-src="https://static01.nyt.com/images/2026/12/10/multimedia/10int-china-dispatch-mbfp/10int-china-dispatch-mbfp-master1050.jpg" src="https://static01.nyt.com/images/2026/12/10/multimedia/10int-china-dispatch-mbfp/10int-china-dispatch-mbfp-master1050.jpg"/></div><figcaption><span>華強北一帶各類電子產品和元器件一應俱全。想開發科技產品的人可以以「深圳速度」推進項目，僅需幾天時間就能從概念到原型。</span> <cite>Qilai Shen for The New York Times</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The Treasury has also placed sanctions on companies in Shenzhen for supplying ballistic missile propellant ingredients to Iran, components used to make glide bombs to Russia and electronics for missiles and drones used by the Houthis in Yemen. Reporters with The Insider, an independent Russian outlet, have found mesh modems from Shenzhen inside Russian drones.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">美國財政部還對多家深圳公司實施了制裁，理由是它們向伊朗提供彈道導彈推進劑成分、向俄羅斯提供用於製造滑翔炸彈的零部件，以及為葉門胡塞武裝使用的導彈和無人機提供電子元件。俄羅斯獨立媒體《內幕》的記者在俄羅斯無人機內部發現了來自深圳的網狀網路調製解調器。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">But just as the United States discovers and imposes sanctions on Chinese firms facilitating the illicit tech trade, new ones pop up.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">但每當美國發現並制裁那些為非法科技貿易提供便利的中國公司時，新的公司又會冒出來。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid4","adv":""}' id="medium-rectangle-ad-3"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/china_4__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Ukrainian officials have taken apart Russian drones only to find Nvidia chips attached to circuit boards marked as “Made in China.” The presence of the chips, lack of antennas on the drones and analyses of onboard computers have led the officials to conclude the weapons were being guided by autonomous A.I.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">烏克蘭官員拆解俄羅斯無人機後，發現上面標有「中國製造」的電路板上貼著英偉達晶片。這些晶片的存在、無人機上沒有天線，以及對機載電腦的分析讓官員們得出結論：這些武器是由自主人工智慧制導的。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Though the topic of A.I. security was discussed at the meetings between Mr. Trump, Mr. Xi and Mr. Putin in Shenzhen, little detail emerged in the aftermath. Mr. Trump said in his bilateral meeting with Mr. Xi that both leaders committed to unspecified “guardrails” for A.I. and agreed that Nvidia’s Mr. Huang was brilliant. Mr. Putin said the three leaders discussed the potential threat posed by A.I.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">儘管川普、習近平和普丁在深圳的會晤中討論了人工智慧安全話題，但事後幾乎沒有透露什麼細節。川普在與習近平的雙邊會晤中表示，兩位領導人承諾為人工智慧設定未具體說明的「護欄」，並一致認為英偉達的黃仁勛非常傑出。普丁表示，三位領導人討論了人工智慧帶來的潛在威脅。</div></div></div><figure class="article-inline-photo large"><div class="img-box"><img alt="中美俄元首峰會上，三位領導人在核軍控、烏克蘭戰爭及人工智慧安全問題上均未達成突破性進展。" data-src="https://static01.nyt.com/images/2026/12/09/multimedia/09int-china-dispatch-vwbp/09int-china-dispatch-vwbp-master1050.jpg" src="https://static01.nyt.com/images/2026/12/09/multimedia/09int-china-dispatch-vwbp/09int-china-dispatch-vwbp-master1050.jpg"/></div><figcaption><span>中美俄元首峰會上，三位領導人在核軍控、烏克蘭戰爭及人工智慧安全問題上均未達成突破性進展。</span> <cite>Doug Mills/The New York Times</cite></figcaption></figure><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">All of that talk seemed far away in the market stalls at Huaqiangbei, which Russians can now visit without needing a visa.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在華強北的市場攤位間，所有這些高談闊論似乎都很遙遠，如今俄羅斯人無需簽證即可到訪此地。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">The Russian consumer economy now also relies heavily on China to keep shelves stocked with Chinese and Western-brand phones, appliances and computers in the face of sanctions.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">面對制裁，俄羅斯的消費經濟目前也高度依賴中國，以維持貨架上中國和西方品牌的手機、家電及電腦的供應。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Wilson Han and Luka Pang, two 23-year-old merchants selling high-end graphics cards and computers in the stall across from Ms. Cheng, said a Russian customer had bought a computer earlier in the day.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">在蒂娜·程對面的攤位上，售賣高端顯卡和電腦的兩名23歲商戶威爾遜·韓（音）和盧卡·龐（音）表示，當天早些時候有一名俄羅斯顧客買走了一台電腦。</div></div></div><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">Mr. Pang said Huaqiangbei wasn’t just a market for China.</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">盧卡·龐表示，華強北不僅僅是中國人的市場。</div></div></div></div><div class="article-body-aside col-lg-3"></div></div><div class="big_ad" data-target='{"pos":"mid5","adv":""}' id="medium-rectangle-ad-4"><small>廣告</small><div id="google_ads_iframe_/29390238/cnnyt/china_5__container__" style="border: 0pt; width: 300px; height: 0px;"></div></div><div class="article-partial"><div class="article-body-item col-lg-5"><div class="row article-dual-body-item"><div class="col-lg-6"><div class="article-paragraph en-p">“It belongs to the whole world,” he said. “Many friends come here to look for electronics components, computer accessories, mobile phone accessories — and all kinds of things.”</div></div><div class="col-lg-6"><div class="article-paragraph cn-p">「華強北也是全世界的，」他說。「很多朋友出來這邊找一些電子元器件、電腦配件、手機配件，（各種各樣的東西）都有。」</div></div></div></div><div class="article-body-aside col-lg-3"></div></div></section></div><div class="col-lg-12 row author-info-container"><footer class="author-info"><p class="cn-p">Oleg Matsnev自慕尼黑、Andrew E. Kramer自烏克蘭基輔對本文有報導貢獻。</p><p class="cn-p">Paul Sonne是《紐約時報》莫斯科分社社長，負責俄羅斯、高加索和中亞地區的報導。他常駐柏林。</p></footer></div></article>
+    </div>
+
+    <div class="footer-link">
+        <a href="https://cn.nytimes.com/china/20261229/china-russia-shenzhen-chips/zh-hant/dual/" target="_blank">View Original ↗</a>
+        <a href="https://324893.xyz/" class="home-footer-link">324893.xyz</a>
+    </div>
+</div>
+</body>
+</html>
